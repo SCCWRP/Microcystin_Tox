@@ -14,8 +14,8 @@ Mehinto,Axolotl (Ambystoma mexicanum),"Oberemm et al. 1999, Environmental Toxico
 Mehinto,Axolotl (Ambystoma mexicanum),"Oberemm et al. 1999, Environmental Toxicology, 14",Embryonic/Juvenile,Mortality,Microcystin-LR,35,chronic,50,,,,Chordata,No,No,No,No,
 New,Black-Spotted Pond Frogs (Pelophylax nigromaculatus),"Liu et al. 2024, Environmental Science and Technology 58",Adult,Subcellular (gene and protein),Microcystin-LR,21,chronic,,1,,1,Chordata,No,No,No,No,
 New,Black-Spotted Pond Frogs (Pelophylax nigromaculatus),"Zhang et al. 2024, Environmental Pollution 358",Adult,Histology,Microcystin-LR,21,chronic,,1,,2,Chordata,No,No,No,No,
-New,Black-Spotted Pond Frogs (Pelophylax nigromaculatus),"Zhang et al. 2024, Environmental Pollution 358",Adult,Subcellular (gene and protein),Microcystin-LR,21,chronic,,1,,2,Chordata,No,No,No,No,NOEC from LC50
-New,Black-Spotted Pond Frogs (Pelophylax nigromaculatus),"Liu et al. 2024, Environmental Science and Technology 58",Juvenile,Development,Microcystin-LR,30,chronic,,1,,1,Chordata,No,No,No,No,NOEC from EC50
+New,Black-Spotted Pond Frogs (Pelophylax nigromaculatus),"Zhang et al. 2024, Environmental Pollution 358",Adult,Subcellular (gene and protein),Microcystin-LR,21,chronic,,1,,2,Chordata,No,No,No,No,
+New,Black-Spotted Pond Frogs (Pelophylax nigromaculatus),"Liu et al. 2024, Environmental Science and Technology 58",Juvenile,Development,Microcystin-LR,30,chronic,,1,,1,Chordata,No,No,No,No,
 New,Black-Spotted Pond Frogs (Pelophylax nigromaculatus),"Liu et al. 2024, Environmental Science and Technology 58",Juvenile,Subcellular (gene and protein),Microcystin-LR,30,chronic,,1,,1,Chordata,No,No,No,No,
 New,Black-Spotted Pond Frogs (Pelophylax nigromaculatus),Zhang et al. 2024 Science of the Total Environment 906,Juvenile,Histology,Microcystin-LR,60,chronic,,1,,2,Chordata,No,No,No,No,
 New,Black-Spotted Pond Frogs (Pelophylax nigromaculatus),Zhang et al. 2024 Science of the Total Environment 906,Juvenile,Subcellular (protein),Microcystin-LR,60,chronic,,1,,2,Chordata,No,No,No,No,
@@ -28,7 +28,7 @@ Mehinto,Daphnia (Ceriodaphnia dubia),"Shahmohamadloo et al. 2020, Ecotoxicology 
 Mehinto,Daphnia (Daphnia magna),"Freitas et al. 2014, Harmful Algae, 31",Neonate,Mortality,Microcystin-LR,2,acute,1202,2404,,,Planktonic Crustacean,No,No,Yes,Yes,
 New,Daphnia (Daphnia magna),"Pawlik-Skowrinska & Bownik, 2021. Toxicn 198",Adult,Behavior,Microcystin-LR,2,acute,0.2,0.5,EC50 = 2.0,4,Planktonic Crustacean,No,No,Yes,Yes,
 New,Daphnia (Daphnia magna),"Pawlik-Skowrinska & Bownik, 2021. Toxicn 198",Adult,Behavior,Microcystin-LF,2,acute,0.28,0.5,EC50 = 2.8,4,Planktonic Crustacean,No,No,Yes,Yes,
-New,Daphnia (Daphnia magna),"Wan et al. 2021, Ecotox. and Environ. Safety 220",Neonate,Mortality,Microcystin-LR,2,acute,6.25,10,EC50 = 13.46,9,Planktonic Crustacean,No,No,Yes,Yes,NOEC from EC50
+New,Daphnia (Daphnia magna),"Wan et al. 2021, Ecotox. and Environ. Safety 220",Neonate,Mortality,Microcystin-LR,2,acute,6250,10000,EC50 = 13460,9,Planktonic Crustacean,No,No,Yes,Yes,
 Mehinto,Daphnia (Daphnia magna),"Shahmohamadloo et al. 2020, Ecotoxicology and Environmental Safety 188",Neonate,Growth,Microcystins,21,chronic,,2.5,,,Planktonic Crustacean,No,No,Yes,Yes,
 Mehinto,Daphnia (Daphnia magna),"Shahmohamadloo et al. 2020, Ecotoxicology and Environmental Safety 188",Neonate,Mortality,Microcystins,21,chronic,5,10,,,Planktonic Crustacean,No,No,Yes,Yes,
 Mehinto,Daphnia (Daphnia magna),"Shahmohamadloo et al. 2020, Ecotoxicology and Environmental Safety 188",Neonate,Reproduction,Microcystins,21,chronic,,2.5,,,Planktonic Crustacean,No,No,Yes,Yes,

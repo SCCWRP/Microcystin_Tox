@@ -11,6 +11,7 @@ format:
     df-print: kable
   docx:
     toc: true
+    toc-depth: 2
 execute:
   echo: true
   warning: false
@@ -37,6 +38,14 @@ Four data-preparation decisions are applied before fitting, in this order:
    Where only a LOEC is available, `NOEC = LOEC / 2` is used as a conservative
    surrogate — this follows a common practice of treating the midpoint between
    the assumed true NOEC and the LOEC as the best single estimate.
+
+   Note that a third conversion is already applied **in the source
+   datasheet** rather than in this script: where a study reported an EC50 or
+   LC50 but no NOEC, the `noec_ug_l` column holds that value divided by 10,
+   with the original retained in `other_dose_ug_l` for reference. Because
+   this script reads `noec_ug_l`, those rows enter the SSD already converted.
+   Most of them report sub-organismal endpoints and are removed by the
+   endpoint filter in step 1; the chunk below lists the ones that survive it.
 3. **Acute-to-chronic adjustment:** acute test values are divided by 10 before
    inclusion. This is a simple fixed acute-to-chronic ratio (ACR = 10) used to
    place acute and chronic data on a comparable chronic-equivalent scale,
@@ -46,17 +55,16 @@ Four data-preparation decisions are applied before fitting, in this order:
    species is used as that species' single SSD input value, preventing heavily
    studied species from disproportionately influencing the fit.
 
-Four species-scope variants are presented:
+The scope is `ca_relevant == "Yes"` throughout: species judged relevant to
+California conditions, comprising residents and widely used non-native test
+species. This matches the CCC derivation in `CCC.qmd`.
 
-| Section | Filter | Rationale |
-|---|---|---|
-| All Species | none | broadest possible dataset |
-| California Relevant | `ca_relevant == "Yes"` | species judged relevant to California conditions (residents + common non-native test species) |
-| California Residents | `ca_resident == "Yes"` | species with established populations in California |
-| California Native Genus | `ca_native_genus == "Yes"` | species whose genus is native to California, even if the tested species itself is not |
-
-A fifth variant (`ca_native == "Yes"`, strictly native species only) is
-attempted but fails due to insufficient data — see the final section.
+The output is a **two-panel figure**. Panel A uses chronic data only — the
+chronic SSD. Panel B adds acute data converted to chronic equivalents with
+an ACR of 10 — the modified SSD. The two panels are the first and second
+threshold approaches in the manuscript, and comparing them shows how much
+the distribution shifts, and how many more families enter it, when acute
+data are brought in.
 
 ## Setup
 
@@ -65,6 +73,8 @@ attempted but fails due to insufficient data — see the final section.
 library(tidyverse)
 library(ssdtools)
 library(ggplot2)
+library(patchwork)
+library(cowplot)
 
 zissou1_extended <- c(
   "Salmonid"                     = "#1c1c84",
@@ -83,24 +93,47 @@ groups, keyed by group name so each group gets the same color across all plots.
 
 ## Data Import and Preparation
 
+Two parallel datasets are prepared from the same source: one restricted to
+chronic tests only, and one that also includes acute tests converted to chronic
+equivalents via ACR = 10. All other steps (NOEC derivation, endpoint filter,
+invasive flagging) are identical between the two.
+
 ```{r}
 #import
 tox_dat <- read.csv(file = "Data/ToxSummary.csv")
 
-
-#tidy
-tox_dat_tidy <- tox_dat %>%
-  #convert loec to noec by dividing by 2 if there is no noec, otherwise use noec
+# Shared pre-processing: NOEC derivation, endpoint filter, invasive flag
+tox_dat_base <- tox_dat %>%
   mutate(noec_ssd = case_when(
     !is.na(noec_ug_l) ~ noec_ug_l,
     is.na(noec_ug_l) & !is.na(loec_ug_l) ~ loec_ug_l/2
   )) %>%
-  #if acute exposure duration, divide the noec by 10, otherwise leave it along
-  mutate(noec_ssd = if_else(chronic_acute == "acute", noec_ssd/10, noec_ssd)) %>%
-  #include only higher level endpoints
   filter(endpoint %in% c("Growth", "Development", "Reproduction", "Mortality", "Growth + Development")) %>%
-  #mark invasive species
   mutate(Species = if_else(note == "Invasive", paste0(Species, "*"), Species))
+
+# Chronic only — no acute data included
+tox_dat_tidy_chronic <- tox_dat_base %>%
+  filter(chronic_acute == "chronic")
+
+# Acute-to-chronic converted (ACR = 10) — acute values divided by 10
+tox_dat_tidy_acr <- tox_dat_base %>%
+  mutate(noec_ssd = if_else(chronic_acute == "acute", noec_ssd/10, noec_ssd))
+
+# Rows whose NOEC was derived in the datasheet as EC50/LC50 divided by 10,
+# shown with whether the endpoint filter retains them.
+tox_dat %>%
+  mutate(value = suppressWarnings(
+           as.numeric(gsub(".*=[[:space:]]*", "", trimws(other_dose_ug_l))))) %>%
+  filter(!is.na(value)) %>%
+  transmute(Species, endpoint, chronic_acute, noec_ug_l, other_dose_ug_l,
+            noec_is_value_over_10 =
+              if_else(!is.na(noec_ug_l) &
+                        abs(noec_ug_l - value/10) <= 0.01 * value/10,
+                      "yes", "no"),
+            retained_by_endpoint_filter =
+              if_else(endpoint %in% c("Growth", "Development", "Reproduction",
+                                      "Mortality", "Growth + Development"),
+                      "yes", "no"))
 
 ```
 
@@ -109,204 +142,111 @@ are visually distinguishable on the SSD plots without being excluded from the
 fit. Whether to exclude invasives from a regulatory SSD is a policy decision
 not resolved here.
 
-## SSD Plots
-
-Each plot section below follows the same workflow: filter to the target species
-scope → collapse to one median NOEC per species → fit a log-normal distribution
-via `ssd_fit_dists()` → generate predicted percentiles with confidence
-intervals via `predict()` → plot.
-
-### All Species
-
-The "kitchen sink" variant uses the full endpoint-filtered dataset with no
-geographic scope restriction. It represents the most data-rich SSD and serves
-as a baseline for comparing how restricting scope shifts the distribution.
-
 ```{r}
-#kitchen sink
-fit_dat <- tox_dat_tidy %>%
+#| label: ssd-helper
+
+make_ssd_plot <- function(data, title) {
+  fit_dat <- data %>%
     filter(!is.na(noec_ssd)) %>%
-    group_by(Species) %>%
-    mutate(Conc = median(noec_ssd)) %>% #collapse NOEC by species
-    ungroup() %>%
-    group_by(Species, Conc, group) %>%
-    summarise()
-
-ssd_fits <- ssd_fit_dists(fit_dat, dists = "lnorm")
-
-ssd_pred <- predict(ssd_fits, ci = TRUE)
-
-ssd_plot(fit_dat, ssd_pred,
-  label = "Species",
-  color = "group",
-  xlab = "Concentration (µg/L)",
-  ribbon = TRUE,
-  label_size = 4,
-  hc = NULL
-) +
-  expand_limits(x = 3000) +
-  scale_color_manual(values = zissou1_extended) +
-  labs(title = "All Species", color = "Taxonomic Group") +
-  theme(text = element_text(size = 16), legend.position = "top",
-        plot.margin = margin(0.5, 2, 0.5, 0.5, "cm"))
-```
-
-### California Relevant Species
-
-This variant applies the `ca_relevant == "Yes"` filter, which retains species
-judged relevant to California aquatic environments — including both residents
-and widely used non-native test species (e.g., standard lab strains).
-This is the scope most comparable to the CCC derivation in `CCC.qmd`, which
-uses the same `ca_relevant` flag.
-
-```{r}
-#cali relevant
-fit_dat <- tox_dat_tidy %>%
-    filter(
-      ca_relevant == "Yes",
-      !is.na(noec_ssd)) %>%
-    group_by(Species) %>%
-    mutate(Conc = median(noec_ssd)) %>% #collapse NOEC by species
-    ungroup() %>%
-    group_by(Species, Conc, group) %>%
-    summarise()
-
-ssd_fits <- ssd_fit_dists(fit_dat, dists = "lnorm")
-
-ssd_pred <- predict(ssd_fits, ci = TRUE)
-
-ssd_plot(fit_dat, ssd_pred,
-  label = "Species",
-  color = "group",
-  xlab = "Concentration (µg/L)",
-  ribbon = TRUE,
-  label_size = 4,
-  hc = NULL
-) +
-  expand_limits(x = 3000) +
-  scale_color_manual(values = zissou1_extended) +
-  labs(color = "Taxonomic Group") +
-  theme(text = element_text(size = 16), legend.position = "top",
-        plot.margin = margin(0.5, 2, 0.5, 0.5, "cm"))
-```
-
-### California Residents
-
-The `ca_resident == "Yes"` filter is more restrictive than `ca_relevant`,
-retaining only species with established populations in California. Removing
-non-native lab strains typically reduces the species count and may shift the
-distribution if those strains were among the more or less sensitive entries.
-
-```{r}
-#cali residents
-fit_dat <- tox_dat_tidy %>%
-    filter(
-      ca_resident == "Yes",
-      !is.na(noec_ssd)) %>%
-    group_by(Species) %>%
-    mutate(Conc = median(noec_ssd)) %>% #collapse NOEC by species
-    ungroup() %>%
-    group_by(Species, Conc, group) %>%
-    summarise()
-
-ssd_fits <- ssd_fit_dists(fit_dat, dists = "lnorm")
-
-ssd_pred <- predict(ssd_fits, ci = TRUE)
-
-ssd_plot(fit_dat, ssd_pred,
-  label = "Species",
-  color = "group",
-  xlab = "Concentration (µg/L)",
-  ribbon = TRUE,
-  label_size = 4,
-  hc = NULL
-) +
-  expand_limits(x = 3000) +
-  scale_color_manual(values = zissou1_extended) +
-  labs(title = "California Residents", color = "Taxonomic Group") +
-  theme(text = element_text(size = 16), legend.position = "top",
-        plot.margin = margin(0.5, 2, 0.5, 0.5, "cm"))
-```
-
-### California Native Genus
-
-The `ca_native_genus == "Yes"` filter includes species whose **genus** is
-native to California, even if the specific test strain or congener tested is
-not strictly native. This is a pragmatic expansion of the native-only scope
-that recovers test data from closely related taxa when direct native-species
-data are scarce.
-
-```{r}
-#cali native genus
-fit_dat <- tox_dat_tidy %>%
-    filter(
-      ca_native_genus == "Yes",
-      !is.na(noec_ssd)) %>%
-    group_by(Species) %>%
-    mutate(Conc = median(noec_ssd)) %>% #collapse NOEC by species
-    ungroup() %>%
-    group_by(Species, Conc, group) %>%
-    summarise()
-
-ssd_fits <- ssd_fit_dists(fit_dat, dists = "lnorm")
-
-ssd_pred <- predict(ssd_fits, ci = TRUE)
-
-ssd_plot(fit_dat, ssd_pred,
-  label = "Species",
-  color = "group",
-  xlab = "Concentration (µg/L)",
-  ribbon = TRUE,
-  label_size = 4,
-  hc = NULL
-) +
-  expand_limits(x = 3000) +
-  scale_color_manual(values = zissou1_extended) +
-  labs(title = "California Native Genus", color = "Taxonomic Group") +
-  theme(text = element_text(size = 16), legend.position = "top",
-        plot.margin = margin(0.5, 2, 0.5, 0.5, "cm"))
-```
-
-### California Native — Insufficient Data
-
-The strictest scope (`ca_native == "Yes"`, only species themselves native to
-California) results in too few data points for `ssd_fit_dists()` to fit a
-reliable log-normal distribution. `ssdtools` generally requires a minimum of
-six to eight species for a meaningful SSD; the native-only filter falls below
-this threshold. The code is retained here for documentation, but its output
-should not be interpreted as a valid SSD.
-
-```{r, include = FALSE}
-#cali_native - insufficient data (nrow < 6), retained for documentation only
-fit_dat <- tox_dat_tidy %>%
-    filter(
-      ca_native == "Yes",
-      !is.na(noec_ssd)) %>%
     group_by(Species) %>%
     mutate(Conc = median(noec_ssd)) %>%
     ungroup() %>%
-    group_by(Species, Conc, group) %>%
-    summarise()
+    group_by(Species, Conc, group, ca_relevant) %>%
+    summarise(.groups = "drop")
 
-if (nrow(fit_dat) >= 6) {
-  ssd_fits <- ssd_fit_dists(fit_dat, dists = "lnorm")
+  # Empirical CDF positions (Hazen formula) for manual label layer
+  label_dat <- fit_dat %>%
+    arrange(Conc) %>%
+    mutate(
+      Prob      = (row_number() - 0.5) / n(),
+      sci_name  = sub(".*\\(([^)]+)\\).*", "\\1", Species),
+      sci_label = if_else(grepl("\\*", Species), paste0(sci_name, "*"), sci_name),
+      fontface  = if_else(!is.na(ca_relevant) & ca_relevant == "Yes",
+                          "bold.italic", "italic"),
+      label_x   = Conc * 1.5
+    )
 
-  ssd_pred <- predict(ssd_fits, ci = TRUE)
+  # ssd_fit_dists requires n >= 6; fall back to fitdistrplus for small n
+  plot_obj <- tryCatch({
+    ssd_fits <- ssd_fit_dists(fit_dat, dists = "lnorm")
+    ssd_pred <- predict(ssd_fits, ci = TRUE)
+    ssd_plot(fit_dat, ssd_pred,
+      label = NULL, color = "group",
+      xlab = "Concentration (µg/L)", ribbon = TRUE, hc = NULL
+    )
+  }, error = function(e) {
+    fit_m     <- fitdistrplus::fitdist(fit_dat$Conc, "lnorm")
+    pct       <- seq(0.001, 0.999, length.out = 500)
+    curve_dat <- data.frame(
+      x = qlnorm(pct, fit_m$estimate["meanlog"], fit_m$estimate["sdlog"]),
+      y = pct
+    )
+    ggplot() +
+      geom_line(data = curve_dat, aes(x = x, y = y), linewidth = 0.8) +
+      geom_point(data = label_dat, aes(x = Conc, y = Prob, color = group),
+                 size = 3) +
+      scale_x_log10() +
+      labs(x = "Concentration (µg/L)", y = "Proportion of Species Affected")
+  })
 
-  ssd_plot(fit_dat, ssd_pred,
-    label = "Species",
-    color = "group",
-    xlab = "Concentration (µg/L)",
-    ribbon = TRUE,
-    label_size = 4,
-    hc = NULL
-  ) +
-    expand_limits(x = 3000) +
+  plot_obj +
+    ggrepel::geom_text_repel(
+      data              = label_dat,
+      aes(x = label_x, y = Prob, label = sci_label, fontface = fontface),
+      color             = "black",
+      size              = 4,
+      direction         = "y",
+      hjust             = 0,
+      max.overlaps      = Inf,
+      segment.color     = NA
+    ) +
+    expand_limits(x = 100000) +
     scale_color_manual(values = zissou1_extended) +
-    labs(title = "California Native", color = "Taxonomic Group") +
+    labs(title = title, color = "Taxonomic Group") +
     theme(text = element_text(size = 16), legend.position = "top",
           plot.margin = margin(0.5, 2, 0.5, 0.5, "cm"))
 }
+
+```
+
+## SSD Plots
+
+The workflow is: filter to the California-relevant scope → collapse to one
+median NOEC per species → fit a log-normal distribution via
+`ssd_fit_dists()` → generate predicted percentiles with confidence intervals
+via `predict()` → plot.
+
+### California Relevant Species
+
+The `ca_relevant == "Yes"` filter retains species judged relevant to
+California aquatic environments — including both residents and widely used
+non-native test species (e.g., standard lab strains). This is the same scope
+as the CCC derivation in `CCC.qmd`.
+
+The figure has two panels, corresponding to the first two threshold
+approaches in the manuscript. **Panel A** is the chronic SSD: median chronic
+NOEC per species, measured or estimated. **Panel B** is the modified SSD,
+which adds acute data converted to chronic equivalents by dividing by 10, so
+that more families enter the curve.
+
+```{r}
+#| fig-width: 12
+#| fig-height: 18
+
+p_chronic <- make_ssd_plot(
+  tox_dat_tidy_chronic %>% filter(ca_relevant == "Yes"),
+  "A. Chronic Only"
+)
+p_acr <- make_ssd_plot(
+  tox_dat_tidy_acr %>% filter(ca_relevant == "Yes"),
+  "B. Chronic and Acute-Converted"
+)
+
+wrap_elements(cowplot::get_legend(p_acr)) /
+  (p_chronic + theme(legend.position = "none")) /
+  (p_acr + theme(legend.position = "none")) +
+  plot_layout(heights = c(1, 10, 10)) +
+  plot_annotation(title = "California Relevant Species")
 ```
 
 ## Limitations
@@ -320,6 +260,18 @@ if (nrow(fit_dat) >= 6) {
   acute-to-chronic conversion factor varies widely across taxa and compounds.
   Using a fixed value of 10 introduces uncertainty into the chronic-equivalent
   concentrations derived from acute tests.
+- **Two factors of 10 compound on EC50/LC50-derived rows.** For an acute row
+  whose `noec_ug_l` was already derived in the datasheet as EC50 or LC50
+  divided by 10, the acute-to-chronic conversion above divides by 10 again,
+  so the value entering panel B is the reported effect concentration divided
+  by 100. This is the intended combination of the two assessment factors, but
+  it means those rows rest on a larger extrapolation than rows carrying a
+  reported NOEC.
+- **The CCC derivation in `CCC.qmd` uses the reported EC50/LC50 instead.**
+  Where a Mortality row reports an effect concentration, that derivation
+  takes the reported value as the Acute Value rather than the derived NOEC
+  used here. The two documents therefore treat the same source rows
+  differently, by design.
 - **Log-normal is assumed, not tested.** A single distribution family
   (`lnorm`) is fitted here. Comparing fit across multiple candidate
   distributions (log-logistic, gamma, Weibull) and selecting based on AIC or

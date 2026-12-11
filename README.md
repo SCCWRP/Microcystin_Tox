@@ -1,18 +1,28 @@
 # Microcystin_Tox
 
 This repository summarizes and analyzes aquatic toxicity data for microcystins to support
-water quality criteria development for California freshwater species. Two analyses are
-implemented following the US EPA (1985) *Guidelines for Deriving Numerical National
-Water Quality Criteria for the Protection of Aquatic Organisms and Their Uses*
-(Stephan et al. 1985).
+water quality criteria development for California freshwater species.
+
+It implements the three threshold-derivation approaches evaluated in the manuscript,
+all at the California-relevant species scope:
+
+1. **Chronic SSD** — log-normal fit to median chronic NOECs (`SSD.qmd`, panel A)
+2. **Modified SSD** — the same fit with acute data converted to chronic equivalents
+   (`SSD.qmd`, panel B)
+3. **Acute-to-chronic ratio** — the US EPA (1985) FAV/FACR method (`CCC.qmd`)
+
+The EPA method follows *Guidelines for Deriving Numerical National Water Quality
+Criteria for the Protection of Aquatic Organisms and Their Uses* (Stephan et al. 1985).
 
 ## Repository Contents
 
 | File / Folder | Description |
 |---|---|
-| `CCC.qmd` | Criterion Continuous Concentration (CCC) derivation — step-by-step EPA 1985 method in base R |
-| `SSD.qmd` | Species Sensitivity Distribution (SSD) construction — log-normal fits across four species scopes using `ssdtools` |
+| `CCC.qmd` | Acute-to-chronic ratio approach — step-by-step EPA 1985 method in base R, plus the species coverage table |
+| `SSD.qmd` | Chronic and modified SSDs — log-normal fits at the California-relevant scope using `ssdtools` |
+| `make_table.R` | Builds a Word table of SMAV/SMCV/ACR values, reading every number from `CCC.qmd` |
 | `Data/ToxSummary.csv` | Compiled microcystin toxicity dataset (see below) |
+| `Data/microcystin_toxicity_values_LTH_merged.xlsx` | Cross-check of this dataset against an independently compiled value list, with a change log |
 
 ## Data: `ToxSummary.csv`
 
@@ -41,42 +51,46 @@ Each row is a single toxicity test result. Key columns:
 
 ## Analyses
 
-### CCC Derivation (`CCC.qmd`)
+### Acute-to-chronic ratio (`CCC.qmd`)
 
-Implements the EPA FAV/FACR fallback method to produce a Criterion Continuous
-Concentration:
+Implements the EPA FAV/FACR method:
 
 1. Load data and parse genus from species names
 2. Filter to apical endpoints (Growth, Development, Reproduction, Mortality, Growth + Development)
-3. Apply `ca_relevant == "Yes"` scope filter
+3. Apply the `ca_relevant == "Yes"` scope filter
 4. **Chronic side** — compute Chronic Values (√NOEC×LOEC), Species Mean Chronic Values (SMCV), and Genus Mean Chronic Values (GMCV)
-5. **Acute side** — restricted further to Mortality endpoint; compute Acute Values, SMAV, GMAV
+5. **Acute side** — restricted further to Mortality endpoint; Acute Values must be a reported EC50/LC50 (Section IV.E), with no surrogate substituted; compute SMAV, GMAV
 6. Fit EPA's log-triangular extrapolation to the four lowest GMAVs to produce the Final Acute Value (FAV)
 7. Compute the Final Acute-Chronic Ratio (FACR)
-8. CCC = FAV / FACR
+8. FCV = FAV / FACR
 
-> **Note:** The dataset does not meet EPA's 8-family minimum data requirement
-> on either the chronic (2 genera / 2 categories) or acute (6 genera / 3 categories)
-> side. The resulting CCC (~0.03 µg/L) is a worked demonstration of the
-> calculation mechanics, not a defensible regulatory criterion.
+> **Note:** No threshold can be derived from this dataset under the guidelines.
+> Only 2 California-relevant acute mortality tests report an EC50 or LC50,
+> leaving 2 genera where the Final Acute Value procedure requires four, so the
+> derivation stops at step 6. Both sides separately fail EPA's 8-family
+> minimum (2 genera / 2 categories each), and only one species supplies an
+> acute-chronic ratio against the three families Section III.B.2 asks for.
+> Several retained data points also depart from EPA's test-acceptability
+> rules; these are set out in a dedicated section of `CCC.qmd`.
 
-### SSD Construction (`SSD.qmd`)
+The document also builds the manuscript's species coverage table, which
+separates the **taxon gaps** (no data at all, as for benthic crustaceans)
+from the **reporting gaps** (the test was run but not reported as an LC50 or
+as a bounded NOEC–LOEC pair).
 
-Fits log-normal SSDs across four species-scope variants using `ssdtools`:
+### SSDs (`SSD.qmd`)
 
-| Variant | Filter | N species |
+Fits log-normal SSDs at the `ca_relevant == "Yes"` scope using `ssdtools`,
+producing a two-panel figure:
+
+| Panel | Data | Manuscript approach |
 |---|---|---|
-| All Species | none | maximum available |
-| California Relevant | `ca_relevant == "Yes"` | subset comparable to CCC scope |
-| California Residents | `ca_resident == "Yes"` | established CA populations only |
-| California Native Genus | `ca_native_genus == "Yes"` | CA-native genera |
+| A | chronic NOECs only | chronic SSD |
+| B | chronic plus acute-converted NOECs | modified SSD |
 
 Data preparation steps applied before fitting: apical endpoint filter, LOEC/2
 substitution for missing NOECs, acute values divided by 10 (fixed ACR), and
 per-species median collapse.
-
-A fifth variant (`ca_native == "Yes"`) is attempted but fails due to
-insufficient species for reliable log-normal fitting.
 
 ## Reproducing the Analyses
 

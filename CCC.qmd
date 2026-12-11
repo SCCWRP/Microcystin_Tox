@@ -32,7 +32,8 @@ order:
    *Growth + Development* are retained — i.e., whole-organism/apical
    endpoints. Behavior, Histology, and Subcellular (gene/protein) endpoints
    are excluded.
-2. **Species scope:** only rows flagged `ca_relevant == "Yes"` are used.
+2. **Species scope:** only rows flagged `ca_relevant == "Yes"` are used, the
+   same scope as the California Relevant SSD in `SSD.qmd`.
 3. **Censored values:** any test reporting only a NOEC (no LOEC) or only a
    LOEC (no NOEC) is excluded, since the standard EPA Chronic/Acute Value
    requires both bounds.
@@ -43,49 +44,45 @@ order:
    sublethal ones. The chronic side is unaffected and still uses all four
    endpoints (Growth, Development, Reproduction, Mortality) from Step 1.
 
-Additionally, a fifth deviation applies to the **acute side only**:
+Additionally, a fifth consideration applies to the **acute side only**:
 
-5. **NOEC/LOEC surrogates used instead of LC50/EC50 (Step 5 variant):**
+5. **Acute Values must be reported EC50/LC50 values (Step 5):**
    EPA guidance calls for LC50 or EC50 (or other ECx/LCx) values as the
-   basis for each species' Acute Value. This dataset did not consistently
-   report LC50/EC50s, so $\sqrt{\text{NOEC}\times\text{LOEC}}$ is used as a
-   surrogate — an additional departure from strict EPA practice described in
-   the variant note within Step 5.
+   basis for each species' Acute Value (Section IV.E). Only rows recording
+   such a value in the `other_dose_ug_l` column are used. No surrogate is
+   substituted for tests that report only a NOEC and LOEC.
 
 ::: {.callout-important}
 ## Headline conclusion: this dataset does not support an EPA-guideline-compliant CCC
 
-EPA's guidelines require toxicity data spanning a minimum of **8 taxonomic
-categories** (salmonid, a second/warmwater fish family, a third chordate,
-planktonic crustacean, benthic crustacean, insect, a non-arthropod/
-non-chordate phylum, and one more family) before either a Final Chronic
-Value (direct method) or a Final Acute Value (used in the FAV/FACR
-fallback method) can be treated as validly calculated.
+Section III.B sets out what must be available before a freshwater criterion
+can be derived at all, as a single unconditional list: **acute** tests
+spanning **8 taxonomic families** (salmonid, a second/warmwater fish family,
+a third chordate, planktonic crustacean, benthic crustacean, insect, a
+non-arthropod/non-chordate phylum, and one more family), **plus**
+acute-chronic ratios from at least 3 families, plus one plant test. Section
+III.D adds that where the required data are not available a numerical
+criterion should not be derived. The eight-family requirement is therefore
+not something the FAV/FACR route avoids — it is specified in terms of acute
+data, so that route is where it bites hardest.
 
-With the filters above applied, the **chronic** subset covers only 2 genera
-/ 2 categories, and the **acute** subset covers only 6 genera / 3
-categories. **Neither the direct method nor the FAV/FACR fallback clears
-EPA's minimum data bar with this data.** The fallback method only rescues
-the calculation if the acute data are *more* taxonomically complete than
-the chronic data — here, they aren't complete either.
+With the filters above applied, the **chronic** subset covers 2 genera
+(*Daphnia* and *Oncorhynchus*) in 2 categories, and the **acute** subset
+2 genera (*Daphnia* and *Dugesia*) in 2 categories — only 2 of the
+California-relevant acute mortality tests report an EC50 or LC50 at all.
 
-The CCC calculated below (≈0.0277 µg/L) should therefore be read strictly
-as **a worked demonstration of the calculation mechanics**, not a
-defensible criterion. It is also highly sensitive to scope: an earlier
-version of this same calculation with a broader apical-endpoint filter
-(Growth/Development/Reproduction/Mortality on both acute and chronic sides)
-produced CCC ≈ 0.0235 µg/L, and an even earlier version with no endpoint
-filter at all produced CCC ≈ 1.34 µg/L — nearly a 60-fold range across the
-three versions, driven entirely by which endpoints were allowed in. That
-sensitivity is itself a symptom of too little independent data to average
-out any one study's influence.
+Because the Final Acute Value procedure requires the four lowest Genus
+Mean Acute Values, **no Final Acute Value can be calculated, and therefore
+no Final Chronic Value and no CCC.** The derivation stops at Step 6. This
+is a stronger negative result than a taxonomic shortfall alone: even
+setting the eight-family requirement aside, the arithmetic cannot be
+carried out.
 
-Additionally, the acute side uses $\sqrt{\text{NOEC}\times\text{LOEC}}$ as
-a surrogate Acute Value in place of the LC50/EC50 that EPA guidance
-recommends — a further deviation described in the variant note within Step 5.
-The exact Final Acute Value formula was also reconstructed from established
-technical literature/prior knowledge rather than freshly re-verified against
-a primary source in this session — see the note below Step 6.
+Several individual data points also depart from EPA's test-acceptability
+rules; these are listed, with section references, in **Departures from EPA
+(1985) test acceptability rules** below. The Final Acute Value formula has
+been checked against the worked example in Stephan et al. (1985),
+Appendix 2 (Step 6).
 :::
 
 ## Setup
@@ -113,6 +110,10 @@ KEEP_ENDPOINTS <- c("Growth", "Development", "Reproduction", "Mortality",
 df <- read.csv("Data/ToxSummary.csv", stringsAsFactors = FALSE)
 df$noec_ug_l <- as.numeric(df$noec_ug_l)
 df$loec_ug_l <- as.numeric(df$loec_ug_l)
+# Parse numeric EC50/LC50 values from other_dose_ug_l (e.g. "EC50 = 13460" -> 13460)
+df$other_dose_num <- suppressWarnings(
+  as.numeric(gsub(".*=\\s*", "", trimws(df$other_dose_ug_l)))
+)
 
 parsed <- parse_genus(df$Species)
 df$binomial <- parsed$binomial
@@ -133,9 +134,16 @@ table(df_ep$endpoint)
 
 ## Step 3 — Apply the scoping filter (`ca_relevant == "Yes"`)
 
+The derivation is for California freshwater species, so only rows flagged
+`ca_relevant == "Yes"` are used — species that are California residents or
+widely used non-native test species judged relevant to California
+conditions. This is the same scope as the California Relevant SSD in
+`SSD.qmd`.
+
 ```{r scope-filter}
 ca <- df_ep[trimws(tolower(df_ep$ca_relevant)) == "yes", ]
-nrow(ca)
+cat("Rows before scope filter:", nrow(df_ep), "\n")
+cat("Rows after scope filter: ", nrow(ca), "\n")
 ```
 
 ## Step 4 — Chronic side: Chronic Value, SMCV, GMCV
@@ -149,7 +157,7 @@ chronic_excluded <- chronic_all[is.na(chronic_all$noec_ug_l) |
 
 chronic_usable$ChV <- sqrt(chronic_usable$noec_ug_l * chronic_usable$loec_ug_l)
 
-cat("Chronic rows after endpoint+ca_relevant filters:", nrow(chronic_all), "\n")
+cat("Chronic rows after endpoint filter:", nrow(chronic_all), "\n")
 cat("Usable (both NOEC & LOEC present):", nrow(chronic_usable), "\n")
 cat("Excluded (censored, one bound missing):", nrow(chronic_excluded), "\n")
 
@@ -187,149 +195,70 @@ unique(chronic_usable[, c("genus", "group")])
 ```
 
 Only `r nrow(gmcv)` genera / `r length(unique(chronic_usable$group))`
-taxonomic categories are represented — well short of the 8-family minimum.
+taxonomic categories are represented — short of the 8-family minimum.
 **A direct Final Chronic Value cannot be validly calculated from this
 subset**, so the script proceeds with EPA's FAV/FACR fallback method (with
 the caveat, confirmed in Step 6 below, that the acute side doesn't clear
 the bar either).
 
-### Variant: what if censored (unbounded) NOEC/LOEC rows are included?
-
-The calculation above excludes any chronic row missing either bound, since
-a Chronic Value is properly defined as $\sqrt{\text{NOEC}\times\text{LOEC}}$
-— a one-sided ("censored") row only tells you the true threshold is
-*somewhere above* a NOEC-only value, or *somewhere below* a LOEC-only
-value; it isn't itself a Chronic Value. This variant asks: what if we use
-that single available bound as a stand-in for the Chronic Value anyway, to
-see whether it changes the taxonomic-sufficiency picture?
-
-Doing this is **not** standard EPA practice, and it introduces a
-direction-specific bias: substituting a bare NOEC understates the true
-Chronic Value (overly conservative/protective), while substituting a bare
-LOEC overstates it (under-protective). Mixing both types into one
-geometric mean, as done below, is a further deviation on top of that. This
-section is included purely as a documented sensitivity check, not as an
-input to the main CCC calculation that follows.
-
-```{r chronic-variant}
-# Surrogate ChV: use sqrt(NOEC*LOEC) where both are present, otherwise
-# fall back to whichever single bound is available.
-chronic_all$ChV_surrogate <- ifelse(
-  !is.na(chronic_all$noec_ug_l) & !is.na(chronic_all$loec_ug_l),
-  sqrt(chronic_all$noec_ug_l * chronic_all$loec_ug_l),
-  ifelse(!is.na(chronic_all$noec_ug_l), chronic_all$noec_ug_l,
-         ifelse(!is.na(chronic_all$loec_ug_l), chronic_all$loec_ug_l, NA))
-)
-chronic_all$bound_type <- ifelse(
-  !is.na(chronic_all$noec_ug_l) & !is.na(chronic_all$loec_ug_l), "both",
-  ifelse(!is.na(chronic_all$noec_ug_l), "NOEC-only (censored above)",
-         ifelse(!is.na(chronic_all$loec_ug_l), "LOEC-only (censored below)",
-                "neither")))
-
-chronic_variant <- chronic_all[!is.na(chronic_all$ChV_surrogate), ]
-
-cat("Genera with a usable value, both-required version:", length(unique(chronic_usable$genus)), "\n")
-cat("Genera with a usable value, censored-included variant:", length(unique(chronic_variant$genus)), "\n")
-
-chronic_variant[, c("Species", "genus", "group", "bound_type", "ChV_surrogate")]
-```
-
-```{r chronic-variant-smcv-gmcv}
-smcv_variant <- aggregate(ChV_surrogate ~ binomial + genus, data = chronic_variant, FUN = geomean)
-names(smcv_variant)[names(smcv_variant) == "ChV_surrogate"] <- "SMCV"
-
-gmcv_variant <- aggregate(SMCV ~ genus, data = smcv_variant, FUN = geomean)
-names(gmcv_variant)[names(gmcv_variant) == "SMCV"] <- "GMCV"
-gmcv_variant <- gmcv_variant[order(gmcv_variant$GMCV), ]
-
-smcv_variant
-gmcv_variant
-```
-
-```{r chronic-variant-groups}
-unique(chronic_variant[, c("genus", "group")])
-```
-
-Including the censored rows brings the chronic side from `r nrow(gmcv)`
-genera up to `r nrow(gmcv_variant)` genera — `r nrow(gmcv_variant)` is
-exactly the bare minimum the FCV formula needs to run at all (it requires
-at least 4 GMCVs). But taxonomic **category** coverage barely moves: the
-newly-added genus (*Salmo*) falls in the same Salmonid category as
-*Oncorhynchus*, which was already represented, so category coverage stays
-at `r length(unique(chronic_variant$group))` of the 8 required — no closer
-to EPA's minimum than before, just barely enough genera to make the
-arithmetic run.
-
-```{r chronic-variant-fcv}
-N_variant <- nrow(gmcv_variant)
-
-if (N_variant >= 4) {
-  gmcv_variant$R      <- seq_len(N_variant)
-  gmcv_variant$P      <- gmcv_variant$R / (N_variant + 1)
-  gmcv_variant$lnGMCV <- log(gmcv_variant$GMCV)
-  gmcv_variant$sqrtP  <- sqrt(gmcv_variant$P)
-
-  four_v <- head(gmcv_variant, 4)
-
-  sum_lnGMCV_v  <- sum(four_v$lnGMCV)
-  sum_lnGMCV2_v <- sum(four_v$lnGMCV^2)
-  sum_P_v       <- sum(four_v$P)
-  sum_sqrtP_v   <- sum(four_v$sqrtP)
-
-  S2_v  <- (sum_lnGMCV2_v - (sum_lnGMCV_v^2) / 4) / (sum_P_v - (sum_sqrtP_v^2) / 4)
-  S_v   <- sqrt(S2_v)
-  L_v   <- (sum_lnGMCV_v - S_v * sum_sqrtP_v) / 4
-  A_v   <- S_v * sqrt(0.05) + L_v
-  FCV_variant <- exp(A_v)
-
-  data.frame(quantity = c("N genera", "S^2", "S", "L",
-                           "A = S*sqrt(0.05)+L", "FCV (variant, ug/L)"),
-             value = c(N_variant, S2_v, S_v, L_v, A_v, FCV_variant))
-} else {
-  FCV_variant <- NA
-  cat("Only", N_variant, "genera -- still cannot run the 4-point formula.\n")
-}
-```
-
-```{r chronic-variant-sanity}
-if (!is.na(FCV_variant)) FCV_variant < min(gmcv_variant$GMCV)
-```
-
-**Takeaway:** this variant produces FCV ≈ `r if (!is.na(FCV_variant)) round(FCV_variant, 3) else NA` µg/L
-and technically clears the bare mathematical minimum (4 GMCVs) — but it
-does so only by mixing in one-sided censored values with an unresolved
-directional bias, and it makes no progress on the taxonomic-category
-shortfall that is the actual reason this dataset can't support a
-guideline-compliant Final Chronic Value. It is not used in the CCC
-calculation that follows; the main pipeline continues with the
-both-bounds-required `chronic_usable`/`smcv`/`gmcv` objects from above.
-
 ## Step 5 — Acute side: Acute Value, SMAV, GMAV
+
+Section IV.E requires each Acute Value to be an LC50 or EC50. No surrogate
+is substituted here: a row is usable only if the study reported one.
 
 ```{r acute-av}
 acute_all <- ca[trimws(tolower(ca$chronic_acute)) == "acute", ]
 
-# Acute side is further restricted to the Mortality endpoint only (on top
-# of the Step 2 endpoint filter). Both conditions must be combined into a
-# single row-index expression with `&`/`|` -- putting a condition in the
-# *column* position (df[rows, cols]) silently does the wrong thing instead
-# of throwing an error, so it's an easy mistake to make.
-acute_usable <- acute_all[!is.na(acute_all$noec_ug_l) &
-                             !is.na(acute_all$loec_ug_l) &
-                             acute_all$endpoint == "Mortality", ]
-acute_excluded <- acute_all[is.na(acute_all$noec_ug_l) |
-                               is.na(acute_all$loec_ug_l) |
-                               acute_all$endpoint != "Mortality", ]
+# Acute side: Mortality endpoint (on top of the Step 2 endpoint filter) AND
+# a reported EC50/LC50 in other_dose_num. Rows without one are dropped
+# rather than filled with a sqrt(NOEC*LOEC) surrogate -- see the variant
+# section below for what that substitution would produce.
+acute_usable <- acute_all[acute_all$endpoint == "Mortality" &
+                             !is.na(acute_all$other_dose_num), ]
+acute_excluded <- acute_all[acute_all$endpoint != "Mortality" |
+                               is.na(acute_all$other_dose_num), ]
 
-# Surrogate Acute Value = geometric mean of NOEC & LOEC (a true LC50/EC50
-# was not consistently reported in this dataset; flagged as a deviation
-# from strict EPA practice in the report).
-acute_usable$AV <- sqrt(acute_usable$noec_ug_l * acute_usable$loec_ug_l)
+acute_usable$AV        <- acute_usable$other_dose_num
+acute_usable$AV_source <- acute_usable$other_dose_ug_l
 
-cat("Acute rows after endpoint+ca_relevant filters:", nrow(acute_all), "\n")
-cat("Usable (Mortality endpoint, both NOEC & LOEC present):", nrow(acute_usable), "\n")
-cat("Excluded (non-Mortality endpoint, or censored):", nrow(acute_excluded), "\n")
+cat("Acute rows after endpoint filter:", nrow(acute_all), "\n")
+cat("Usable (Mortality endpoint with a reported EC50/LC50):",
+    nrow(acute_usable), "\n")
+cat("Excluded (non-Mortality endpoint, or no reported EC50/LC50):",
+    nrow(acute_excluded), "\n")
 ```
+
+Every acute row that passes the filters:
+
+```{r acute-rows}
+av_rows <- acute_usable[order(acute_usable$binomial), ]
+av_rows$AV <- signif(av_rows$AV, 4)
+av_rows[, c("binomial", "group", "exp_days", "AV", "AV_source", "reference")]
+```
+
+The excluded rows, with the reason each one is dropped:
+
+```{r acute-excluded}
+ex <- acute_excluded
+ex$reason <- ifelse(ex$endpoint != "Mortality",
+                    "non-Mortality endpoint",
+                    "no reported EC50/LC50")
+ex[order(ex$reason, ex$binomial),
+   c("binomial", "group", "endpoint", "noec_ug_l", "loec_ug_l", "reason")]
+```
+
+::: {.callout-note}
+## Why the *Daphnia* behavioural EC50s are not used
+
+Section IV.E.1 defines the acute value for cladocerans as the 48-hr EC50
+based on the percentage of organisms immobilised plus the percentage
+killed. The dataset contains two 48-hr *Daphnia magna* EC50s recorded under
+a Behavior endpoint (EC50 = 2.0 and 2.8 µg/L), which might appear to meet
+that definition. They do not: those endpoints measure swimming speed and
+hopping frequency, not immobilisation plus death, so they are sublethal
+behavioural responses rather than the severe-effect metric IV.E requires.
+They remain excluded by the Step 2 endpoint filter.
+:::
 
 ```{r acute-smav-gmav}
 smav <- aggregate(AV ~ binomial + genus, data = acute_usable, FUN = geomean)
@@ -345,8 +274,8 @@ gmav$P      <- gmav$R / (N_acute + 1)
 gmav$lnGMAV <- log(gmav$GMAV)
 gmav$sqrtP  <- sqrt(gmav$P)
 
-smav
-gmav
+smav[order(smav$SMAV), c("binomial", "genus", "SMAV")]
+gmav[, c("genus", "GMAV", "R", "P", "lnGMAV", "sqrtP")]
 ```
 
 ### Minimum data requirement check (acute)
@@ -355,34 +284,12 @@ gmav
 unique(acute_usable[, c("genus", "group")])
 ```
 
-Only `r N_acute` genera / `r length(unique(acute_usable$group))` taxonomic
-categories are represented on the acute side too — also short of the
-8-family minimum (missing, at least, a salmonid, a second fish family, and
-a benthic crustacean). **This means the FAV/FACR fallback does not actually
-rescue this derivation** from EPA's data-sufficiency requirement — it is
-undermined by the same kind of taxonomic gap as the direct chronic method.
-
-### Variant: NOEC/LOEC-based Acute Values instead of LC50/EC50
-
-EPA's guidelines specify that each species' Acute Value should be derived
-from an LC50 or EC50 (or another ECx/LCx) — the concentration predicted to
-affect exactly *x*% of organisms. This dataset did not consistently report
-LC50/EC50 values for the acute mortality tests; instead, only NOEC and LOEC
-were available. Accordingly, the Acute Value here is computed as
-$\sqrt{\text{NOEC}\times\text{LOEC}}$ — the same geometric-mean surrogate
-used for Chronic Values — rather than from a true concentration-response
-LC/EC estimate.
-
-This is a departure from standard EPA practice on top of the other
-deviations already noted. The directional bias is uncertain: the geometric
-mean of NOEC and LOEC will fall somewhere between the two bounds, and
-whether it over- or under-estimates the true LC50 depends on the shape of
-the species' concentration-response curve and how the original investigators
-chose their test concentrations. Mixing this surrogate approach into the
-FAV calculation compounds the existing concerns about data sufficiency. This
-section is flagged as a variant — not correctable within the available
-dataset — rather than a sensitivity check, because no alternative acute
-endpoint metric is available to substitute.
+`r N_acute` genera in `r length(unique(acute_usable$group))` taxonomic
+categories are represented on the acute side, against the eight families
+Section III.B.1 requires. The acute dataset is therefore **less**
+taxonomically complete than the chronic one, not more, so the FAV/FACR
+fallback cannot rescue the derivation from the chronic side's shortfall —
+it compounds it.
 
 ## Step 6 — Final Acute Value (FAV)
 
@@ -401,42 +308,45 @@ L = \frac{\sum \ln(\text{GMAV}) - S \sum \sqrt P}{4}
 \text{FAV} = e^{\,S\sqrt{0.05} + L}
 $$
 
+**Formula verification:** the implementation below follows Stephan et al.
+(1985), Section IV.M–O. As a check, it is first run on the worked example in
+Appendix 2 of the guidelines (four lowest values 0.4, 4.8, 6.2, 6.4), for
+which EPA reports FAV = 0.1998 with N = 8 and FAV = 0.4365 with N = 16.
+
+```{r fav-formula-check}
+fav_fun <- function(v, N) {
+  v <- sort(v)[1:4]
+  P <- (1:4) / (N + 1)
+  x <- log(v)
+  S <- sqrt((sum(x^2) - sum(x)^2 / 4) / (sum(P) - sum(sqrt(P))^2 / 4))
+  L <- (sum(x) - S * sum(sqrt(P))) / 4
+  exp(S * sqrt(0.05) + L)
+}
+data.frame(N = c(8, 16),
+           FAV_this_code = round(c(fav_fun(c(6.4, 6.2, 4.8, 0.4), 8),
+                                   fav_fun(c(6.4, 6.2, 4.8, 0.4), 16)), 4),
+           FAV_EPA_Appendix2 = c(0.1998, 0.4365))
+```
+
+The procedure needs the four lowest GMAVs, so it cannot run on fewer than
+four genera.
+
 ```{r fav-calc}
-four <- head(gmav, 4)
-four
-
-sum_lnGMAV  <- sum(four$lnGMAV)
-sum_lnGMAV2 <- sum(four$lnGMAV^2)
-sum_P       <- sum(four$P)
-sum_sqrtP   <- sum(four$sqrtP)
-
-S2  <- (sum_lnGMAV2 - (sum_lnGMAV^2) / 4) / (sum_P - (sum_sqrtP^2) / 4)
-S   <- sqrt(S2)
-L   <- (sum_lnGMAV - S * sum_sqrtP) / 4
-A   <- S * sqrt(0.05) + L
-FAV <- exp(A)
-
-data.frame(quantity = c("N genera", "sum(lnGMAV)", "sum(lnGMAV^2)",
-                         "sum(P)", "sum(sqrtP)", "S^2", "S", "L",
-                         "A = S*sqrt(0.05)+L", "FAV"),
-           value = c(N_acute, sum_lnGMAV, sum_lnGMAV2, sum_P, sum_sqrtP,
-                     S2, S, L, A, FAV))
+if (N_acute >= 4) {
+  four <- head(gmav, 4)
+  print(four[, c("genus", "GMAV", "R", "P", "lnGMAV", "sqrtP")])
+  FAV <- fav_fun(gmav$GMAV, N_acute)
+  cat("FAV =", signif(FAV, 4), "ug/L\n")
+  cat("Sanity check (FAV at or below the lowest GMAV):",
+      FAV < min(gmav$GMAV), "\n")
+} else {
+  FAV <- NA_real_
+  cat("Only", N_acute, "genera have an acceptable Acute Value",
+      paste0("(", paste(gmav$genus, collapse = ", "), ")."),
+      "\nThe Final Acute Value procedure requires four GMAVs,",
+      "so no FAV can be calculated.\n")
+}
 ```
-
-**Sanity check:** a valid 5th-percentile extrapolation should fall at or
-below the single lowest GMAV in the dataset.
-
-```{r fav-sanity-check}
-FAV < min(gmav$GMAV)
-```
-
-**Formula verification note:** this formula was reconstructed from
-established technical literature/prior knowledge; live retrieval of the
-primary EPA 1985 Guidelines PDF in the session that produced this analysis
-returned inconsistent, garbled formula text (a PDF text-extraction
-artifact), so the exact algebra above was not freshly re-verified against
-the primary source. The sanity check above passes, but please check
-against Stephan et al. (1985), Appendix I, before relying on this number.
 
 ## Step 7 — Acute-Chronic Ratio (ACR) and Final ACR (FACR)
 
@@ -446,13 +356,18 @@ acr <- merge(smav[, c("binomial", "genus", "SMAV")],
 acr$ACR <- acr$SMAV / acr$SMCV
 acr
 
-FACR <- geomean(acr$ACR)
+FACR <- if (nrow(acr) > 0) geomean(acr$ACR) else NA_real_
 FACR
 ```
 
-Only `r nrow(acr)` species have both an acute and chronic value in this
-filtered dataset, so FACR is a single-species ratio here — a thin basis by
-EPA standards, which call for a minimum of three species.
+`r nrow(acr)` species have both an acute and a chronic value in this
+filtered dataset (`r paste0("*", acr$binomial, "*", collapse = ", ")`).
+EPA asks for ACRs from at least three families, including at least one
+fish, one invertebrate, and one acutely sensitive freshwater species
+(Section III.B.2). Only `r nrow(acr)` species
+(`r paste0("*", acr$binomial, "*", collapse = ", ")`) has both an acceptable
+Acute Value and a Chronic Value here, so the Final Acute-Chronic Ratio also
+falls short of the minimum.
 
 ## Step 8 — Final result: CCC
 
@@ -465,51 +380,436 @@ data.frame(quantity = c("FAV (ug/L)", "FACR (unitless)", "CCC = FAV/FACR (ug/L)"
 
 ```{r ccc-inline}
 #| echo: false
-cat(sprintf("CCC = %.4f ug/L microcystin-LR (illustrative only -- see headline conclusion above)\n", CCC))
+if (is.na(CCC)) {
+  cat("CCC cannot be calculated: the Final Acute Value is undefined with",
+      N_acute, "acute genera (four required).\n")
+} else {
+  cat(sprintf("CCC = %.4f ug/L microcystin-LR\n", CCC))
+}
 ```
+
+Under Section XI.B the Criterion Maximum Concentration is one-half of the
+Final Acute Value, and under Section XI.C the CCC is the lowest of the
+Final Chronic Value, the Final Plant Value, and the Final Residue Value.
+With no Final Acute Value, none of these can be derived from this dataset
+under the guidelines as written.
 
 ## Limitations
 
-- **Neither dataset meets EPA's 8-family minimum data requirement** — the
-  chronic subset has `r nrow(gmcv)` genera / categories, the acute subset
-  has `r N_acute` genera / `r length(unique(acute_usable$group))`
-  categories. This means the FAV/FACR fallback does not actually resolve
-  the data-sufficiency problem; it only relocates it.
-- **FACR is based on a single species** (*Daphnia magna*). Restricting to
-  apical endpoints flipped its ACR from an atypical value below 1 (in an
-  earlier, non-endpoint-filtered version of this analysis) to a more
-  typical value above 1 here — a useful illustration of how much a
-  single-species ratio can swing with small scoping changes.
-- **Acute Values are NOEC/LOEC-based surrogates**, not true LC50/EC50s,
-  since the latter weren't consistently reported in this dataset.
-- **The FAV formula was not independently re-verified against a freshly
-  retrieved primary source** in the session that produced this script (see
-  Step 6).
-- Excluding all censored (single-bound) rows is conservative for
-  transparency but discards real information. A documented variant in
-  Step 4 tests including them as surrogate Chronic Values: it just barely
-  reaches the 4-GMCV minimum needed to run the FCV formula (FCV ≈ 0.573
-  µg/L), but adds no new taxonomic categories, so it doesn't move the
-  dataset any closer to being guideline-compliant — see that section for
-  the full caveats on why this isn't standard practice.
-- **The result is highly scope-sensitive**: this version (acute restricted
-  to Mortality only) gives CCC ≈ 0.0277 µg/L; a prior version (acute using
-  all four apical endpoints) gave CCC ≈ 0.0235 µg/L; and the earliest
-  version with no endpoint filter at all gave CCC ≈ 1.34 µg/L — nearly a
-  60-fold range across three reasonable-sounding scoping choices. Treat
-  all of these as bracketing examples of method mechanics on thin data,
-  not as converging estimates of a true value.
+- **The binding constraint is the shortage of reported effect
+  concentrations, not taxonomy.** Only `r nrow(acute_usable)` of the
+  `r nrow(acute_all)` acute tests report an EC50 or LC50, giving
+  `r N_acute` genera where the Final Acute Value procedure needs four. This
+  is a reporting gap rather than a taxonomic one: the tests exist, but most
+  do not report a dose-response metric the guidelines can use.
+- **Neither side meets EPA's 8-family minimum data requirement
+  (Section III.B.1)** — the chronic subset has `r nrow(gmcv)` genera in
+  `r length(unique(chronic_usable$group))` categories, the acute subset
+  `r N_acute` genera in `r length(unique(acute_usable$group))` categories.
+  Even if the Final Acute Value could be calculated, the derivation would
+  still fail this requirement.
+- **The acute-chronic ratio also falls short.** Section III.B.2 asks for
+  ACRs from at least three families including a fish, an invertebrate, and
+  an acutely sensitive freshwater species; `r nrow(acr)` species qualifies
+  here, so the Final Acute-Chronic Ratio rests on a single ratio and has no
+  cross-family support.
+- **Several retained data points depart from EPA's test-acceptability
+  rules** — see *Departures from EPA (1985) test acceptability rules* below.
+- **Censored (single-bound) rows are excluded throughout.** A Chronic Value
+  is defined as $\sqrt{\text{NOEC}\times\text{LOEC}}$, so a row reporting
+  only one bound cannot produce one. This is conservative for transparency
+  and discards real information, but the species it would add report no
+  acute effect concentration either, so it does not move the dataset closer
+  to being guideline-compliant.
 
-## Reproducing this with different assumptions
+## Taxonomic coverage: acute versus chronic
 
-To explore sensitivity to the scoping choices made above, edit:
+Section III.B.1 is specified in terms of **acute** tests, so that is the
+side on which the eight-family requirement has to be met. This section asks
+how far each side is from it, and separates two different kinds of
+shortfall:
 
-- `KEEP_ENDPOINTS` in **Setup** (e.g., add back Histology or Subcellular
-  endpoints).
-- The `ca_relevant` filter in **Step 3** (e.g., drop the filter entirely,
-  or switch to `ca_native`/`ca_resident`).
-- The censoring rule in **Steps 4 and 5** (e.g., keep NOEC-only rows and
-  use NOEC itself as `ChV`/`AV` instead of dropping them).
-- The `endpoint == "Mortality"` restriction in **Step 5** (e.g., broaden
-  back to all four apical endpoints for the acute side, matching the
-  chronic side).
+- a **taxon gap** — no data of that kind exist for the category at all; and
+- a **reporting gap** — data exist, but not in the form the guidelines
+  require (an LC50/EC50 for an Acute Value under Section IV.E, or a
+  bounded NOEC *and* LOEC for a Chronic Value under Section VI.F).
+
+The distinction matters for what it would take to close each gap. A taxon
+gap needs a new toxicity test; a reporting gap might be closed from the
+original study's concentration-response data.
+
+```{r coverage}
+#| echo: false
+CATS <- c("Salmonid", "Second Fish Family", "Chordata",
+          "Planktonic Crustacean", "Benthic Crustacean", "Insect",
+          "Rotifera, Annelida, Mollusca", "Other Phylum")
+
+coverage <- function(dat) {
+  is_chr <- trimws(tolower(dat$chronic_acute)) == "chronic"
+  is_act <- trimws(tolower(dat$chronic_acute)) == "acute"
+  is_mort <- dat$endpoint == "Mortality"
+  has_n  <- !is.na(dat$noec_ug_l)
+  has_l  <- !is.na(dat$loec_ug_l)
+  has_ec <- !is.na(dat$other_dose_num)
+  any_metric <- has_n | has_l | has_ec
+
+  list(
+    # Chronic Value as Section VI.F defines it: both bounds present.
+    chronic_epa  = unique(dat$group[is_chr & has_n & has_l]),
+    # Any apical chronic result, including one-sided (censored) values.
+    chronic_any  = unique(dat$group[is_chr & (has_n | has_l)]),
+    # Acute Value as Section IV.E defines it: mortality AND a reported LC50/EC50.
+    acute_epa    = unique(dat$group[is_act & is_mort & has_ec]),
+    # Acute mortality test reported in any form -- relaxes the metric only.
+    acute_mort   = unique(dat$group[is_act & is_mort & any_metric]),
+    # Any apical acute result -- also relaxes the endpoint, so these are not
+    # severe-effect data and would not qualify as Acute Values.
+    acute_apical = unique(dat$group[is_act & any_metric]))
+}
+
+cov_ca <- coverage(ca)
+tick <- function(x) ifelse(CATS %in% x, "yes", "—")
+
+data.frame(
+  `Taxonomic family`             = CATS,
+  `Chronic (EPA ChV)`            = tick(cov_ca$chronic_epa),
+  `Chronic, any apical result`   = tick(cov_ca$chronic_any),
+  `Acute (EPA AV)`               = tick(cov_ca$acute_epa),
+  `Acute mortality, any metric`  = tick(cov_ca$acute_mort),
+  check.names = FALSE)
+```
+
+```{r coverage-totals}
+#| echo: false
+n <- function(x) sum(CATS %in% x)
+basis <- c("Chronic Value, both bounds (Section VI.F)",
+           "Chronic, any apical result incl. censored",
+           "Acute Value: mortality + reported LC50/EC50 (Section IV.E)",
+           "Acute mortality test, any metric",
+           "Any apical acute result, any metric")
+data.frame(
+  Basis = basis,
+  `Families of 8` = c(n(cov_ca$chronic_epa), n(cov_ca$chronic_any),
+                      n(cov_ca$acute_epa), n(cov_ca$acute_mort),
+                      n(cov_ca$acute_apical)),
+  check.names = FALSE)
+```
+
+Three conclusions follow.
+
+**The acute shortfall is mostly a reporting gap.**
+`r n(cov_ca$acute_mort)` of the eight families have an acute *mortality*
+test, against the `r n(cov_ca$acute_epa)` that report it as an LC50 or
+EC50. For those families the test was done; it was simply reported as a
+NOEC/LOEC pair rather than as the effect concentration Section IV.E
+requires. Recovering those LC50s would not need new animals.
+
+**The chronic shortfall is a taxon gap.** Only
+`r n(cov_ca$chronic_any)` families have any apical chronic result at all,
+so for the remaining
+`r 8 - n(cov_ca$chronic_any)` there is nothing to re-report — the missing
+families are
+`r paste(setdiff(CATS, cov_ca$chronic_any), collapse = ", ")`.
+
+**The benthic crustacean gap is real, not a reporting artefact.** No
+benthic crustacean appears at any scope in this dataset on an apical
+endpoint. Two are present outside the California-relevant scope —
+*Macrobrachium rosenbergii* and *Litopenaeus vannamei* — but they
+contribute only growth, reproduction and sub-organismal results, which are
+not severe-effect measures and could not serve as Acute Values however they
+were reported. The final row of the totals table counts any apical acute
+endpoint rather than mortality alone, and is shown to make that distinction
+explicit rather than as a meaningful level of coverage.
+
+```{r coverage-recoverable}
+#| echo: false
+# CA-relevant acute tests lacking an LC50/EC50, in families that currently
+# have no acceptable Acute Value, whose duration already meets Section IV.E.
+need <- setdiff(CATS, cov_ca$acute_epa)
+cand <- ca[trimws(tolower(ca$chronic_acute)) == "acute" &
+             ca$endpoint == "Mortality" &
+             is.na(ca$other_dose_num) &
+             ca$group %in% need, ]
+req_hr <- ifelse(cand$genus %in% c("Daphnia", "Ceriodaphnia", "Bosmina",
+                                    "Chironomus"), 48, 96)
+cand$duration_vs_IV.E <- ifelse(cand$exp_days * 24 == req_hr, "meets rule",
+                         ifelse(cand$exp_days * 24 < req_hr, "too short",
+                                "too long"))
+cand[order(cand$group),
+     c("group", "binomial", "exp_days", "noec_ug_l", "loec_ug_l", "doses",
+       "duration_vs_IV.E")]
+```
+
+The table above lists the California-relevant acute mortality tests in
+families that currently lack an acceptable Acute Value. Those marked
+*meets rule* are the ones where recovering an LC50 from the original
+study's concentration-response data would add a family without a new test.
+Two cautions apply: most of these studies report very few test
+concentrations, so an LC50 may not be derivable even from the raw data;
+and the tests marked *too short* or *too long* would remain unacceptable
+under Section IV.E regardless of how their results were expressed.
+
+### Species-level coverage, California-relevant species
+
+The tables above work at the level of the family. This one opens them up,
+listing every California-relevant species, the studies behind it, and the
+endpoints available on each side. Counts in parentheses are datapoints;
+*Studies* counts distinct references, so the two do not sum to each other.
+
+The last column on each side counts only the results the guidelines can
+actually use, so the gap between it and the column before it is the
+reporting gap for that species. On the acute side that means a reported
+LC50 or EC50 (Section IV.E); on the chronic side, a bounded NOEC *and*
+LOEC, since the Chronic Value is their geometric mean (Section VI.F) and a
+censored one-sided result cannot produce one.
+
+Only apical endpoints appear — mortality, growth, development and
+reproduction. Behavior, histology and subcellular results are excluded,
+which removes three species that have nothing else (American bullfrog,
+Asian clam and rotifer). The filter matters most for the LC50/EC50 column:
+several of the reported effect concentrations in this dataset are for
+behavioral endpoints such as swimming speed, which are not severe-effect
+measures under Section IV.E. Development and the combined
+`Growth + Development` endpoint are both reported here as growth, so the
+table carries three endpoint labels rather than five.
+
+```{r coverage-species}
+#| echo: false
+#| output: asis
+EP_ORDER <- c("Mortality", "Growth", "Reproduction")
+DASH     <- "—"
+
+cov_sp <- ca
+cov_sp$dur <- trimws(tolower(cov_sp$chronic_acute))
+# Development, and the combined endpoint, are reported under growth.
+cov_sp$endpoint[cov_sp$endpoint %in%
+                  c("Development", "Growth + Development")] <- "Growth"
+stopifnot(all(cov_sp$endpoint %in% EP_ORDER))
+
+# "mortality (2), growth (1)", or an em dash when there is nothing.
+ep_string <- function(sub) {
+  if (nrow(sub) == 0) return(DASH)
+  tb <- table(factor(sub$endpoint, levels = EP_ORDER))
+  tb <- tb[tb > 0]
+  paste(sprintf("%s (%d)", tolower(names(tb)), as.integer(tb)), collapse = ", ")
+}
+
+# Italicise the binomial inside the parentheses: "Brown trout (*Salmo trutta*)".
+ital <- function(x) sub("\\(([^)]*)\\)[[:space:]]*$", "(*\\1*)", x)
+
+cov_rows <- do.call(rbind, lapply(CATS, function(g) {
+  sub <- cov_sp[cov_sp$group == g, ]
+  if (nrow(sub) == 0) {
+    return(data.frame(Family = g, Species = "none", Studies = "0",
+                      Acute = DASH, EC = DASH, Chronic = DASH, Paired = DASH))
+  }
+  sp <- sort(unique(sub$Species))
+  do.call(rbind, lapply(seq_along(sp), function(i) {
+    s  <- sub[sub$Species == sp[i], ]
+    ac <- s[s$dur == "acute", ]
+    ch <- s[s$dur == "chronic", ]
+    data.frame(Family  = if (i == 1) g else "",
+               Species = ital(sp[i]),
+               Studies = as.character(length(unique(trimws(s$reference)))),
+               Acute   = ep_string(ac),
+               Chronic = ep_string(ch),
+               EC      = ep_string(ac[!is.na(ac$other_dose_num), ]),
+               # Section VI.F: a Chronic Value needs both bounds, so a
+               # censored (one-sided) result cannot produce one.
+               Paired  = ep_string(ch[!is.na(ch$noec_ug_l) &
+                                        !is.na(ch$loec_ug_l), ]))
+  }))
+}))
+
+names(cov_rows) <- c("Required taxonomic family", "Species in dataset",
+                     "Number of Studies",
+                     "Acute endpoints for SSDs (n)",
+                     "Chronic endpoints for SSDs (n)",
+                     "Acute LC50 or EC50 endpoints for ACR (n)",
+                     "Chronic paired NOEC-LOEC endpoints for ACR (n)")
+
+# Written out by hand rather than through kable so the asterisks reach
+# pandoc as markup and render as italics in both HTML and Word.
+cat(paste0("| ", paste(names(cov_rows), collapse = " | "), " |"), "\n")
+cat(paste0("|", paste(rep("---|", ncol(cov_rows)), collapse = "")), "\n")
+cat(paste0("| ", apply(cov_rows, 1, paste, collapse = " | "), " |"),
+    sep = "\n")
+cat("\n")
+```
+
+## Summary table — values by taxonomic category and species
+
+The Final Acute Value and Final Acute-Chronic Ratio are single quantities
+for the dataset as a whole, not per-species values. Their species-level
+inputs are the Species Mean Acute Value, the Species Mean Chronic Value,
+and the acute-chronic ratio, which this table lists by EPA taxonomic
+category. Only species contributing a Species Mean Acute Value, a Species
+Mean Chronic Value, or both appear; a dash marks the side with no usable
+data, and an ACR requires both.
+
+```{r summary-table}
+#| echo: false
+invasive <- unique(df$binomial[trimws(df$note) == "Invasive"])
+
+acute_sp <- aggregate(AV ~ binomial + genus + group, data = acute_usable,
+                      FUN = geomean)
+names(acute_sp)[names(acute_sp) == "AV"] <- "SMAV"
+
+chronic_sp <- aggregate(ChV ~ binomial + genus + group,
+                        data = chronic_usable, FUN = geomean)
+names(chronic_sp)[names(chronic_sp) == "ChV"] <- "SMCV"
+
+summary_tab <- merge(acute_sp, chronic_sp,
+                     by = c("binomial", "genus", "group"), all = TRUE)
+summary_tab$ACR <- summary_tab$SMAV / summary_tab$SMCV
+summary_tab$Species <- ifelse(summary_tab$binomial %in% invasive,
+                              paste0(summary_tab$binomial, "*"),
+                              summary_tab$binomial)
+summary_tab$in_FAV <- ifelse(summary_tab$genus %in% head(gmav$genus, 4),
+                             "yes", "")
+summary_tab <- summary_tab[order(summary_tab$group, summary_tab$binomial), ]
+
+fmt <- function(x) ifelse(is.na(x), "—", format(signif(x, 4)))
+data.frame(
+  `Taxonomic category` = summary_tab$group,
+  Species              = summary_tab$Species,
+  `SMAV (ug/L)`        = fmt(summary_tab$SMAV),
+  `SMCV (ug/L)`        = fmt(summary_tab$SMCV),
+  ACR                  = fmt(summary_tab$ACR),
+  `In 4 lowest GMAVs`  = summary_tab$in_FAV,
+  check.names = FALSE)
+```
+
+`*` marks a species listed as invasive in California. Only
+`r sum(summary_tab$binomial %in% invasive)` of the
+`r length(invasive)` invasive species in the dataset
+(`r paste0("*", invasive, "*", collapse = ", ")`) appears here; the others
+report only sub-organismal endpoints or censored bounds and are removed by
+the filters in Steps 2–4.
+
+```{r summary-footer}
+#| echo: false
+data.frame(
+  quantity = c("Final Acute Value", "Final Acute-Chronic Ratio",
+               "CCC = FAV / FACR"),
+  value = c(ifelse(is.na(FAV), "not calculable (2 genera, 4 required)",
+                   format(signif(FAV, 4))),
+            ifelse(is.na(FACR), "not calculable",
+                   format(signif(FACR, 4))),
+            ifelse(is.na(CCC), "not calculable",
+                   format(signif(CCC, 4)))))
+```
+
+## Departures from EPA (1985) test acceptability rules
+
+The filters in Steps 1–5 select rows on endpoint, exposure class, and the
+availability of a dose metric. They do not check the test-acceptability
+rules in Sections IV and VI of the guidelines. Section numbers below refer
+to Stephan et al. (1985).
+
+The checks run on the California-relevant rows that survive the Step 2
+endpoint filter — the same rows summarised in the coverage tables above —
+rather than only on the `r nrow(acute_usable)` acute rows that carry a
+reported EC50 or LC50. Most of these rows are already excluded from the
+derivation for want of a dose metric; the point here is that even the
+underlying tests often would not satisfy EPA's acceptability rules, which
+is a second, independent data gap.
+
+### Acute test duration (Sections IV.E.1–IV.E.3)
+
+EPA specifies a 48-hr endpoint for cladocerans and midges (IV.E.1) and a
+96-hr endpoint for most other species (IV.E.3). Tests longer than 48 hr are
+acceptable for cladocerans only if the animals were not fed and the
+controls were acceptable at the end of the test.
+
+```{r duration-check}
+#| echo: false
+# Required acute duration (hours) by taxon, per Sections IV.E.1-IV.E.3.
+dur <- unique(acute_all[, c("binomial", "genus", "group", "exp_days",
+                            "reference")])
+dur$test_hr <- dur$exp_days * 24
+dur$rule <- ifelse(dur$genus %in% c("Daphnia", "Ceriodaphnia", "Bosmina",
+                                    "Chironomus"), "IV.E.1", "IV.E.3")
+dur$required_hr <- ifelse(dur$rule == "IV.E.1", 48, 96)
+dur$status <- ifelse(dur$test_hr == dur$required_hr, "meets rule",
+              ifelse(dur$test_hr < dur$required_hr, "shorter than required",
+                     "longer than specified"))
+dur[order(dur$status, dur$binomial),
+    c("binomial", "rule", "test_hr", "required_hr", "status", "reference")]
+```
+
+Shorter-than-required tests tend to understate toxicity, so the affected
+values are probably biased high. *Ceriodaphnia dubia* is the opposite case:
+an exposure well beyond the 48-hr endpoint, which IV.E.1 permits only under
+conditions this dataset does not record.
+
+### Saltwater species in a freshwater criterion (Section III.B.1)
+
+*Artemia salina* is a brine shrimp, not a freshwater animal, and so does
+not satisfy the freshwater planktonic crustacean requirement, even though
+it is counted as a planktonic crustacean in the coverage table. It
+contributes no EC50 or LC50 and therefore does not reach the Final Acute
+Value, but it should not be read as filling that taxonomic slot.
+
+### Agreement of acute values within a species (Section IV.H)
+
+EPA advises that where acute values for a species differ by more than a
+factor of 10, some or all of them probably should not be used. The check
+does not bind here: no California-relevant species contributes more than
+one acceptable Acute Value, which is itself the problem.
+
+### Chronic test duration (Section VI.E.3)
+
+Early life-stage tests should run 28–32 days, or 60 days post-hatch for
+salmonids. The two *Oncorhynchus mykiss* chronic values come from 32-day
+exposures (Oberemm et al. 1999), short of the salmonid requirement. EPA's
+definitions of acceptable chronic tests (VI.E.1–VI.E.3) cover fish,
+daphnids, and mysids; the mollusc chronic values used here fall outside
+those definitions altogether.
+
+### Acute-chronic ratio pairing (Section VI.I)
+
+An ACR should pair a chronic value with an acute test from the same study,
+or failing that the same laboratory and dilution water.
+
+```{r acr-pairing}
+#| echo: false
+do.call(rbind, lapply(acr$binomial, function(b) {
+  a  <- unique(acute_usable$reference[acute_usable$binomial == b])
+  c_ <- unique(chronic_usable$reference[chronic_usable$binomial == b])
+  data.frame(binomial = b,
+             shared_study = if (length(intersect(a, c_))) "yes" else "no",
+             n_acute_studies = length(a), n_chronic_studies = length(c_))
+}))
+```
+
+The single ACR species draws its acute and chronic values from studies that
+overlap, so it satisfies VI.I.
+
+### Derived NOEC values in the source data (Section VI.F)
+
+Where a study reported an EC50 or LC50 but no NOEC, the datasheet records a
+NOEC derived by dividing that value by 10, with the original value retained
+in `other_dose_ug_l`. This is an assessment-factor convention, not the EPA
+definition of a chronic value, which is the geometric mean of a lower and
+an upper chronic limit from an acceptable test (Section VI.F).
+
+```{r derived-noec}
+#| echo: false
+dn <- df[!is.na(df$other_dose_num), c("Species", "endpoint", "noec_ug_l",
+                                       "other_dose_ug_l", "other_dose_num")]
+dn$noec_equals_value_over_10 <- ifelse(
+  !is.na(dn$noec_ug_l) &
+    abs(dn$noec_ug_l - dn$other_dose_num / 10) <= 0.01 * dn$other_dose_num / 10,
+  "yes", "no")
+dn$retained_by_endpoint_filter <- ifelse(dn$endpoint %in% KEEP_ENDPOINTS,
+                                          "yes", "no")
+dn[, c("Species", "endpoint", "noec_ug_l", "other_dose_ug_l",
+       "noec_equals_value_over_10", "retained_by_endpoint_filter")]
+```
+
+The practical effect on this derivation is nil. Most rows carrying a
+derived NOEC report sub-organismal endpoints and are removed by the Step 2
+endpoint filter, and the derivation reads the reported EC50 or LC50 rather
+than the `noec_ug_l` column in any case, so no derived value enters it. The
+convention matters in `SSD.qmd`, which draws on `noec_ug_l` directly.
