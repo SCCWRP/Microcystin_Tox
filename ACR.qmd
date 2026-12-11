@@ -336,7 +336,20 @@ The procedure needs the four lowest GMAVs, so it cannot run on fewer than
 four genera.
 
 ```{r fav-calc}
-if (N_acute >= 4) {
+# Section III.B.1 requires an acceptable Acute Value from each of eight
+# taxonomic families. Section III.D says a criterion is NOT derived when the
+# minimum data requirements are unmet, so the value is not computed at all.
+EPA_FAMILIES <- c("Salmonid", "Second Fish Family", "Chordata",
+                  "Planktonic Crustacean", "Benthic Crustacean", "Insect",
+                  "Rotifera, Annelida, Mollusca", "Other Phylum")
+fam_acute   <- sort(unique(acute_usable$group))
+fam_missing <- setdiff(EPA_FAMILIES, fam_acute)
+
+cat("Families with an acceptable Acute Value:", length(fam_acute), "of 8\n")
+cat("  present:", paste(fam_acute, collapse = "; "), "\n")
+cat("  missing:", paste(fam_missing, collapse = "; "), "\n\n")
+
+if (N_acute >= 4 && length(fam_missing) == 0) {
   four <- head(gmav, 4)
   print(four[, c("genus", "GMAV", "R", "P", "lnGMAV", "sqrtP")])
   FAV <- fav_fun(gmav$GMAV, N_acute)
@@ -345,10 +358,22 @@ if (N_acute >= 4) {
       FAV < min(gmav$GMAV), "\n")
 } else {
   FAV <- NA_real_
-  cat("Only", N_acute, "genera have an acceptable Acute Value",
-      paste0("(", paste(gmav$genus, collapse = ", "), ")."),
-      "\nThe Final Acute Value procedure requires four GMAVs,",
-      "so no FAV can be calculated.\n")
+  if (N_acute < 4) {
+    cat("Only", N_acute, "genera have an acceptable Acute Value",
+        paste0("(", paste(gmav$genus, collapse = ", "), ")."),
+        "\nThe FAV procedure requires four GMAVs.\n")
+  }
+  if (length(fam_missing) > 0) {
+    cat("NO FAV IS CALCULATED. Section III.B.1 requires an acceptable Acute",
+        "\nValue from each of the eight listed families;", length(fam_acute),
+        "are represented and", length(fam_missing), "are missing:\n  ",
+        paste(fam_missing, collapse = "; "),
+        "\nUnder Section III.D a criterion is not derived when the minimum",
+        "\ndata requirements are not met.\n")
+  }
+  cat("\nGMAVs are listed below for reference only. They are NOT used to",
+      "\nproduce a value.\n")
+  print(gmav[, c("genus", "GMAV", "R", "P")])
 }
 ```
 
@@ -360,7 +385,25 @@ acr <- merge(smav[, c("binomial", "genus", "SMAV")],
 acr$ACR <- acr$SMAV / acr$SMCV
 acr
 
-FACR <- if (nrow(acr) > 0) geomean(acr$ACR) else NA_real_
+# Section III.B.2 asks for ACRs from at least three families, including at
+# least one fish and one invertebrate. Same III.D logic as the FAV above.
+acr$group <- acute_usable$group[match(acr$binomial, acute_usable$binomial)]
+fam_acr   <- sort(unique(acr$group))
+has_fish  <- any(fam_acr %in% c("Salmonid", "Second Fish Family"))
+acr_ok    <- nrow(acr) > 0 && length(fam_acr) >= 3 && has_fish
+
+cat("Families contributing an ACR:", length(fam_acr),
+    paste0("(", paste(fam_acr, collapse = "; "), ")"),
+    "- three required\n")
+cat("At least one fish family represented:", has_fish, "\n")
+
+if (acr_ok) {
+  FACR <- geomean(acr$ACR)
+} else {
+  FACR <- NA_real_
+  cat("\nNO FACR IS CALCULATED: Section III.B.2 is not satisfied.\n")
+}
+FACR
 FACR
 ```
 
@@ -385,8 +428,15 @@ data.frame(quantity = c("FAV (ug/L)", "FACR (unitless)", "FCV = FAV/FACR (ug/L)"
 ```{r ccc-inline}
 #| echo: false
 if (is.na(FCV)) {
-  cat("FCV cannot be calculated: the Final Acute Value is undefined with",
-      N_acute, "acute genera (four required).\n")
+  cat("FCV CANNOT BE CALCULATED. Its inputs are unavailable because the",
+      "\nminimum data requirements of Section III.B are not met:\n")
+  if (is.na(FAV)) cat("  - no FAV:  ", length(fam_acute),
+                      "of 8 families have an acceptable Acute Value\n")
+  if (is.na(FACR)) cat("  - no FACR: ", length(fam_acr),
+                       "of 3 families contribute an ACR; fish present:",
+                       has_fish, "\n")
+  cat("Section III.D: a criterion is not derived when the minimum data",
+      "\nrequirements are not met.\n")
 } else {
   cat(sprintf("FCV = %.4f ug/L microcystin-LR\n", FCV))
 }
@@ -695,7 +745,7 @@ the filters in Steps 2–4.
 data.frame(
   quantity = c("Final Acute Value", "Final Acute-Chronic Ratio",
                "FCV = FAV / FACR"),
-  value = c(ifelse(is.na(FAV), "not calculable (2 genera, 4 required)",
+  value = c(ifelse(is.na(FAV), "not calculable (data requirements not met)",
                    format(signif(FAV, 4))),
             ifelse(is.na(FACR), "not calculable",
                    format(signif(FACR, 4))),
@@ -731,8 +781,8 @@ controls were acceptable at the end of the test.
 dur <- unique(acute_all[, c("binomial", "genus", "group", "exp_days",
                             "reference")])
 dur$test_hr <- dur$exp_days * 24
-dur$rule <- ifelse(dur$genus %in% c("Daphnia", "Ceriodaphnia", "Bosmina",
-                                    "Chironomus"), "IV.E.1", "IV.E.3")
+dur$rule <- ifelse(dur$genus %in% c("Daphnia", "Ceriodaphnia", "Moina",
+                                    "Bosmina", "Chironomus"), "IV.E.1", "IV.E.3")
 dur$required_hr <- ifelse(dur$rule == "IV.E.1", 48, 96)
 dur$status <- ifelse(dur$test_hr == dur$required_hr, "meets rule",
               ifelse(dur$test_hr < dur$required_hr, "shorter than required",
@@ -745,6 +795,51 @@ Shorter-than-required tests tend to understate toxicity, so the affected
 values are probably biased high. *Ceriodaphnia dubia* is the opposite case:
 an exposure well beyond the 48-hr endpoint, which IV.E.1 permits only under
 conditions this dataset does not record.
+
+The table above covers every acute row. The narrower and more consequential
+question is whether the Acute Values that actually produce the GMAVs comply,
+because those are the numbers a FAV would be built from. The filters in
+Steps 1-5 do not test duration, so a non-compliant value passes through
+silently and is used as though it were acceptable.
+
+```{r duration-of-used-avs}
+#| echo: false
+used <- unique(acute_usable[, c("binomial", "genus", "group", "exp_days",
+                                "other_dose_ug_l", "reference")])
+used$test_hr     <- used$exp_days * 24
+used$rule        <- ifelse(used$genus %in% c("Daphnia", "Ceriodaphnia",
+                                             "Moina", "Bosmina",
+                                             "Chironomus"),
+                           "IV.E.1", "IV.E.3")
+used$required_hr <- ifelse(used$rule == "IV.E.1", 48, 96)
+used$status      <- ifelse(used$test_hr == used$required_hr, "meets rule",
+                    ifelse(used$test_hr <  used$required_hr,
+                           "SHORTER than required", "LONGER than specified"))
+used <- used[order(used$status != "meets rule", used$binomial), ]
+print(used[, c("binomial", "rule", "test_hr", "required_hr", "status",
+               "other_dose_ug_l")], row.names = FALSE)
+
+bad <- used[used$status != "meets rule", ]
+cat("\nAcute Values used in the GMAVs:", nrow(used),
+    "| duration-compliant:", sum(used$status == "meets rule"),
+    "| NOT compliant:", nrow(bad), "\n")
+if (nrow(bad)) {
+  cat("Non-compliant values carried into the derivation:\n")
+  for (k in seq_len(nrow(bad))) {
+    cat(sprintf("  - %s: %s-hr test against %s-hr required under %s (%s)\n",
+                bad$binomial[k], bad$test_hr[k], bad$required_hr[k],
+                bad$rule[k], bad$other_dose_ug_l[k]))
+  }
+}
+```
+
+These values are retained rather than dropped, because removing them would
+leave too few genera to demonstrate anything at all. They are flagged here
+so the limitation travels with the result: a shorter-than-required test
+tends to understate toxicity, so those Acute Values are probably biased
+high, while a longer-than-specified exposure is permitted under IV.E.1 only
+if the animals were unfed and the controls held up, which this dataset does
+not record. Any value derived from these GMAVs inherits both problems.
 
 ### Saltwater species in a freshwater criterion (Section III.B.1)
 

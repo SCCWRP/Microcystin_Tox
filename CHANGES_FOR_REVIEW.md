@@ -1,182 +1,121 @@
-# Changes since the original dataset — for review
+# Changes for review — microcystin threshold dataset
 
-Generated 2026-12-11. This is **not** the change log in the workbook. The change log
-is organised by *item* and mixes corrections, candidate additions that were **not**
-made, confirmed exclusions and open questions. This document answers a narrower
-question: **what is actually different now from what we started with, and what do I
-need from you.**
+Prepared 2026-12-11. Baseline for every comparison below is commit `c7f8b94`,
+the state of the repository before this work began.
 
-Baseline for everything below is commit `c7f8b94` ("Editing explanatory text and
-rendering html files") — the last state before this round of work.
+**Everything here is reversible and nothing has been published.** The point of
+this document is to let you check the judgement calls, not just the arithmetic.
 
 ---
 
-## Part 1 — `Data/ToxSummary.csv`: what actually changed
+## 1. Where the numbers landed
 
-Verified by diffing the current file against `git show c7f8b94:Data/ToxSummary.csv`,
-matching rows on species + reference + endpoint + duration + exposure type.
-
-| | Original | Current |
+| | Baseline | Now |
 |---|---|---|
-| Rows | 104 | 69 |
-| Unique studies | 48 | 32 |
-| Species | 23 | 18 |
-| CA-relevant rows | 52 | 36 |
-| Columns | 18 | 18 (identical names) |
+| ToxSummary rows | 104 | 76 |
+| Studies | 48 | 33 |
+| Species | 23 | 23 |
+| CA-relevant rows | 52 | 44 |
+| SSD species / families | 11 / 7 of 8 | 15 / 7 of 8 |
+| **HC5** | **0.0810 µg/L** | **0.0581 µg/L** |
+| FAV / FACR / FCV | not derivable (2 genera) | **not derived — 5 of 8 families missing** |
 
-**Rows added: none.** No new data was introduced into the analysis dataset.
+The HC5 moved down, i.e. more protective. The trajectory across the day was
+0.0810 → 0.1463 (adding *Hexagenia*, *C. dubia*, DeMott) → 0.0496 (*Moina*) →
+0.0483 (*Dugesia* measured NOEC) → 0.0608 (duplicate row removed) → 0.0581
+(*Hexagenia* measured NOEC).
 
-### 1a. Thirty-five non-apical rows removed  *(intended — you approved this)*
+The ACR route changed character rather than value. It previously failed for
+want of genera; it now has five genera but still fails because **five of the
+eight EPA families have no acceptable Acute Value**, and no fish family
+contributes an ACR. `ACR.qmd` now refuses to compute FAV, FACR or FCV at all
+in that situation, citing Sections III.B.1, III.B.2 and III.D, instead of
+printing a number that the data do not support.
 
-| Endpoint removed | Rows |
+---
+
+## 2. Scientific decisions you made, and what each one did
+
+| Decision | Effect |
 |---|---|
-| Histology | 11 |
-| Subcellular (gene and protein) | 11 |
-| Subcellular (protein) | 6 |
-| Behavior | 4 |
-| Subcellular (gene) | 3 |
-
-Retained endpoints: Growth, Development, Growth + Development, Reproduction, Mortality.
-
-These rows were already filtered out up front by both documents, so **no result
-changed**. The filter is now a guard rather than a working filter. All 35 rows are
-preserved in the merged workbook, which was built from the pre-trim CSV.
-
-Note this is where the study and species counts move: 48 → 32 studies and 23 → 18
-species. Those are the numbers Section 3.1 of the manuscript quotes, so **Section 3.1
-describes the post-trim dataset** — it was already counting apical endpoints only.
-
-### 1b. Three values corrected — Wan et al. 2021, *Daphnia magna*  *(intended)*
-
-A 1000× unit error. The paper reports mg/L; the dataset had recorded the numbers as
-µg/L.
-
-| Field | Was | Now |
-|---|---|---|
-| `noec_ug_l` | 6.25 | 6250 |
-| `loec_ug_l` | 10 | 10000 |
-| `other_dose_ug_l` | EC50 = 13.46 | EC50 = 13460 |
-
-Verified three ways in the PDF: the abstract, the results text and Table 2 all state
-13.46 mg/L; Table 1's acute series runs 0–100 mg/L with nine non-zero doses, matching
-`doses = 9`; the text reports no overt toxicity at ≤6.25 mg/L and 23.3% immobilisation
-at 10 mg/L. The chronic rows from the same paper were checked and are correct as they
-stand — that test really did run at 0–1250 µg/L.
-
-**Downstream effect:** *D. magna* SMAV 13.46 → 13,460; most sensitive genus changes
-from *Daphnia* to *Dugesia*; ACR 0.3022 → 302.2, so the Section VI.K.4 override
-(ratios below 2 → assume 2) no longer applies; SSD panel B HC5 0.0744 → 0.0810 µg/L.
-No FAV and no FCV either way.
-
-### 1c. Two `note` values were lost and have been restored  *(NOT intended — please check)*
-
-**This one is mine and you should look at it.** Commit `e91957f` silently emptied the
-`note` column on two rows. I found it while building this document, not at the time.
-
-| Row | Species | Reference | Endpoint | Note |
-|---|---|---|---|---|
-| 9 | *Pelophylax nigromaculatus* | Liu et al. 2024, *Env. Sci. Technol.* 58 | Development | `NOEC from EC50` |
-| 17 | *Daphnia magna* | Wan et al. 2021, *Ecotox. Environ. Saf.* 220 | Mortality | `NOEC from EC50` |
-
-Both are restored. A third row carried the same note (*Pelophylax*, Zhang et al. 2024,
-Subcellular) but was legitimately removed by the apical trim, so nothing to restore
-there.
-
-After restoring, the full diff against the original is **exactly** the 35 removed rows
-plus the 3 Wan cells — nothing else. Both documents re-run clean and all results are
-unchanged.
-
-**But the restored note on the Wan row looks wrong on its face.** It says the NOEC was
-derived from the EC50, yet 6250 is not a simple function of 13460, and my reading of
-the PDF was that the NOEC and LOEC are *measured* concentrations straight off Table 1's
-dose series. If that's right the note is mislabelled — it predates us, but it's worth
-correcting while we're here. Same question applies to the Liu 2024 row, where the
-`noec_ug_l` field is actually empty.
+| *Hexagenia* (Smith 2008) **included** — commercial-grade toxin | Supplies the Insect family and a third acute genus |
+| GSI and HSI are **not apical** | 2 *Macrobrachium* Reproduction rows removed |
+| "Growth" means **body weight** | *Macrobrachium* F&SI row → NOEC 0.5 / LOEC 5 |
+| *C. dubia* LC50 and EC50 **added** | Most sensitive species before *Moina* |
+| DeMott *Daphnia* **added** | *D. hyalina* flagged Palearctic → `ca_relevant = No` |
+| *Diaptomus birgei* **not** CA-relevant | Not added |
+| **Nandini *Moina* included** | Now the most sensitive genus (GMAV 1.73 µg/L) |
+| **Measured values beat derived values** | Applied to *Dugesia* and *Hexagenia* |
+| **No value when taxonomic criteria unmet** | FAV/FACR/FCV suppressed entirely |
 
 ---
 
-## Part 2 — `Data/microcystin_toxicity_values_LTH_merged.xlsx`: what it is
+## 3. Corrections found in the data
 
-This file did not exist before; it is new. 148 rows, five sheets. The `Record status`
-column carries the provenance:
-
-| `Record status` | Rows |
-|---|---|
-| `ADDED - LTH 'New' papers` | 73 |
-| `Alvina - original (unchanged)` | 67 |
-| `ADDED - UNIT ERROR CORRECTED IN SOURCE DATA` | 3 |
-| `FLAG FOR REVIEW - inclusion undecided` | 4 |
-| `Alvina - VALUE CORRECTED (see change log)` | 1 |
-
-The single corrected value is the *Hexagenia* NOEC, 300 → 100 µg/L (Shahmohamadloo et
-al. 2020). Verified against the full text: Methods 2.2 gives the *Hexagenia* series as
-6.25, 12.5, 25, 50 and 100 µg/L; the 300 is the abstract's overall range across all
-three species. Jar count confirms it.
-
-The four flagged rows are *Moina macrocopa* (Nandini et al. 2021) — see Part 3.
-
-**Known gap:** *Macrobrachium rosenbergii* has 5 rows in `ToxSummary.csv` but none in
-this workbook, because the added rows were built from `source == "New"` only. It is the
-only species affected. Those rows are `ca_relevant = No` and enter no analysis. I have
-**not** copied them across — see Part 3.
+1. **Wan 2021 unit error (1000×)** — NOEC 6.25→6250, LOEC 10→10000,
+   EC50 13.46→13460 µg/L. Changed the ACR from 0.3022 to 302.2 and removed the
+   VI.K.4 override.
+2. **Duplicate row** — *O. mykiss* / Gelinas 2012 appeared twice, identical in
+   every field, **in the source dataset**. Found by audit 2026-12-11. Removing
+   it moved the HC5 from 0.0483 to 0.0608 — a 26% shift from one duplicated row.
+3. ***Dugesia* NOEC** — 356 (derived as LC50/10) → **2400 measured**, LOEC 2600,
+   from Jin et al. 2024 Table S1. A 6.7× change. **An earlier version of this
+   document and the change log stated 2000/2400; that was wrong** and had been
+   carried forward without checking it against the paper.
+4. ***Hexagenia* hatchling NOEC** — 110 and 4.9 (derived) → **10 measured**,
+   LOEC 100, from the paper's own dose series.
+5. ***Macrobrachium* duration** — a week-3 result recorded as 7 d → 21 d.
+6. **Zhang 2019 reference strings** — two papers, not three. The two
+   *Chemosphere* 222 strings are the same paper.
+7. **Two `note` values silently lost** by commit `e91957f` and restored.
+8. ***Moina* duration** — Alvina's workbook recorded 48 h; the paper says 24 h.
 
 ---
 
-## Part 3 — What I need from you
+## 4. Open items — your call
 
-### Decisions
-
-1. **_Moina macrocopa_ (Nandini et al. 2021)** — include or not? Three LC50s,
-   1.30–2.56 µg/L, plus a life-table LOEC. These would be the most sensitive values in
-   the dataset by an order of magnitude. Crude bloom extract, but ELISA-quantified.
-   Shahmohamadloo 2020 is an accepted precedent for cell-bound exposure with measured
-   concentrations. Currently flagged, not used.
-
-2. **The three candidate additions** — *Hexagenia* (Smith et al. 2008), *C. dubia*
-   (Shahmohamadloo 2020) and *D. pulex/pulicaria/hyalina* (DeMott 1991). Adding all
-   three takes acute genera from 2 to 4 and makes a FAV calculable for the first time:
-   FAV 0.0528 µg/L, FCV 0.0002 µg/L. That FCV is not usable — roughly 5000× below the
-   lowest measured effect concentration — and the data requirements still fail either
-   way. The SSD HC5 moves *up*, 0.0810 → 0.1008 µg/L. The paper's central finding
-   survives, but Section 3.2's "two out of eight taxa" wording would need changing.
-
-3. **_Dugesia japonica_ NOEC** — the dataset derives it as LC50/10 (356 µg/L); Jin et
-   al. 2024 reports a measured no-mortality concentration of 2000 µg/L (LOEC 2400).
-   Affects the SSD only.
-
-4. **The two `NOEC from EC50` notes** (Part 1c) — keep as-is, reword, or drop?
-
-### Things I need from you
-
-5. **The two Zhang et al. 2019 PDFs** (*Chemosphere* 222 and *Fish and Shellfish
-   Immunology* 89). `ToxSummary.csv` carries three reference strings, two of which
-   share the same journal **and** volume and are probably one paper cited two ways. If
-   they are one paper, then (a) two rows contradict — Reproduction, 7 d, acute, with a
-   NOEC of 5 µg/L on one row and a LOEC of 0.5 µg/L on the other, which is impossible;
-   and (b) the 32 unique reference strings behind Section 3.1's "32 studies" become
-   **31**. No threshold is affected. Logged as row 18 of the workbook change log.
-
-6. **The Smith et al. 2008 full text** (*Environmental Toxicology* 23:499). The
-   *Hexagenia* 96-h LC50 of 49 µg/L is verified from the abstract only, and the
-   abstract is genus-level — it does not say which *Hexagenia* species, which matters
-   for an SMAV. Needed before that value can be added.
-
-### Manuscript fixes (in the Downloads .docx, not in the repo)
-
-7. Section 3.2 says the FACR pairing was available for *O. mykiss*. It is
-   ***D. magna***. *O. mykiss* has a paired chronic NOEC-LOEC but no acute LC50, so it
-   yields no ratio. Table 3 is correct.
-8. Section 3.2's ACR passage still describes a ratio below 1, acclimation, and a Final
-   ACR of 2 — all consequences of the Wan unit error. The ratio is 302.2.
-9. Section 3.1's "one native + eight native-genus + eight resident" sums to 17, but
-   there are only 11 CA-relevant species. The categories overlap.
-10. Section 3.2 says the modified SSD spans "six different families". I compute
-    **seven** EPA categories (only Benthic Crustacean missing). May be a different
-    counting convention — worth a check rather than an assumed error.
+1. **Six NOECs remain derived** as LC50/10 (three DeMott, three *Moina*). Each
+   is now labelled in the `note` column. Both papers report only LC50s for
+   mortality, so there may be nothing to pull.
+2. **Five of ten Acute Values are duration-non-compliant** — *C. dubia* 168 h
+   and *Moina* 24 h against IV.E.1's 48 h; *Hexagenia* 72 h against IV.E.3's
+   96 h. Computed and reported in `ACR.qmd`. Retained because removing them
+   would leave too few genera to demonstrate anything.
+3. **22 of 76 rows are Mehinto-inherited and never independently verified**
+   against the primary literature — including the Gelinas rows that produced
+   the duplicate above.
+4. **Nominal-concentration rule cannot be audited from the data.**
+   `ToxSummary.csv` records no quantification method.
+5. **Git remote** — GitHub reports the repository moved to
+   `SCCWRP/Microcystin_Tox`. The local remote still points at `leahth/`.
 
 ---
 
-## Still outstanding in the repo
+## 5. Manuscript errors on record
 
-- `ACR.html` and `SSD.html` are stale and need re-rendering from Positron. The HTML
-  still shows the pre-correction ACR of 0.3022 and the removed variant sections.
+These are in the Word document, not the repository:
+
+1. §3.2 says the FACR pairing is available for *O. mykiss* — it is *D. magna*.
+2. §3.2's ACR passage still describes a ratio below 1, acclimation, and
+   FACR = 2 — all consequences of the Wan unit error.
+3. §3.1's "one native + eight native-genus + eight resident" sums to 17 but
+   there are 15 CA-relevant species.
+4. §3.2 says the modified SSD spans "six different families" — it is seven.
+5. §3.1's study count needs refreshing: **33** studies, **15** CA-relevant
+   species, 27 acute + 17 chronic CA-relevant rows.
+
+---
+
+## 6. Where to look
+
+- `Data/ToxSummary.csv` — column 19, `revision_since_2026_12_10`, says for every
+  row whether it was added, changed (with the specific edit) or untouched.
+- `Data/ToxSummary_removed_rows.csv` — all 38 removed rows with a
+  `removal_reason`. 17 of them were CA-relevant.
+- `Data/microcystin_toxicity_values_LTH_merged.xlsx`, "LTH change log" — 23
+  entries with full reasoning.
+- `ACR.qmd`, *Departures from EPA (1985) test acceptability rules* — the
+  computed duration-compliance check.
+
+**Both documents run clean. `ACR.html` and `SSD.html` are stale and need
+re-rendering in Positron.**
