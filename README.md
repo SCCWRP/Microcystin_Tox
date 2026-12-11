@@ -9,7 +9,7 @@ all at the California-relevant species scope:
 1. **Chronic SSD** — log-normal fit to median chronic NOECs (`SSD.qmd`, panel A)
 2. **Modified SSD** — the same fit with acute data converted to chronic equivalents
    (`SSD.qmd`, panel B)
-3. **Acute-to-chronic ratio** — the US EPA (1985) FAV/FACR method (`CCC.qmd`)
+3. **Acute-to-chronic ratio** — the US EPA (1985) FAV/FACR method (`ACR.qmd`)
 
 The EPA method follows *Guidelines for Deriving Numerical National Water Quality
 Criteria for the Protection of Aquatic Organisms and Their Uses* (Stephan et al. 1985).
@@ -18,9 +18,8 @@ Criteria for the Protection of Aquatic Organisms and Their Uses* (Stephan et al.
 
 | File / Folder | Description |
 |---|---|
-| `CCC.qmd` | Acute-to-chronic ratio approach — step-by-step EPA 1985 method in base R, plus the species coverage table |
+| `ACR.qmd` | Acute-to-chronic ratio approach — step-by-step EPA 1985 method in base R, plus the species coverage table |
 | `SSD.qmd` | Chronic and modified SSDs — log-normal fits at the California-relevant scope using `ssdtools` |
-| `make_table.R` | Builds a Word table of SMAV/SMCV/ACR values, reading every number from `CCC.qmd` |
 | `Data/ToxSummary.csv` | Compiled microcystin toxicity dataset (see below) |
 | `Data/microcystin_toxicity_values_LTH_merged.xlsx` | Cross-check of this dataset against an independently compiled value list, with a change log |
 
@@ -34,7 +33,7 @@ Each row is a single toxicity test result. Key columns:
 | `Species` | Common name with scientific binomial in parentheses |
 | `reference` | Full literature citation |
 | `life_stage` | Life stage tested (e.g., Embryonic, Juvenile, Adult) |
-| `endpoint` | Biological endpoint (Growth, Development, Reproduction, Mortality, Growth + Development, Behavior, Histology, Subcellular) |
+| `endpoint` | Biological endpoint (Growth, Development, Reproduction, Mortality, Growth + Development). Non-apical endpoints are excluded by the Table 1 screening criteria and are not present. |
 | `congener` | Microcystin congener tested (e.g., Microcystin-LR) |
 | `exp_days` | Exposure duration in days |
 | `chronic_acute` | Whether the exposure is chronic or acute |
@@ -51,7 +50,7 @@ Each row is a single toxicity test result. Key columns:
 
 ## Analyses
 
-### Acute-to-chronic ratio (`CCC.qmd`)
+### Acute-to-chronic ratio (`ACR.qmd`)
 
 Implements the EPA FAV/FACR method:
 
@@ -71,7 +70,7 @@ Implements the EPA FAV/FACR method:
 > minimum (2 genera / 2 categories each), and only one species supplies an
 > acute-chronic ratio against the three families Section III.B.2 asks for.
 > Several retained data points also depart from EPA's test-acceptability
-> rules; these are set out in a dedicated section of `CCC.qmd`.
+> rules; these are set out in a dedicated section of `ACR.qmd`.
 
 The document also builds the manuscript's species coverage table, which
 separates the **taxon gaps** (no data at all, as for benthic crustaceans)
@@ -101,10 +100,10 @@ The analyses are written as Quarto (`.qmd`) documents. To render them:
    ```r
    install.packages(c("tidyverse", "ssdtools", "ggplot2"))
    ```
-   `CCC.qmd` uses only base R — no additional packages needed.
+   `ACR.qmd` uses only base R — no additional packages needed.
 3. Render from the terminal:
    ```bash
-   quarto render CCC.qmd
+   quarto render ACR.qmd
    quarto render SSD.qmd
    ```
    Or open in RStudio and click **Render**.

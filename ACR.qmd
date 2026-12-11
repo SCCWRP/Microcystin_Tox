@@ -1,5 +1,5 @@
 ---
-title: "Criterion Continuous Concentration (CCC) Derivation for Microcystins in California Freshwater Aquatic Species"
+title: "Acute-to-Chronic Ratio (ACR) Derivation of a Final Chronic Value for Microcystins in California Freshwater Aquatic Species"
 subtitle: "EPA (1985) Guidelines methodology"
 author: "SCCWRP, Leah Thornton Hampton"
 date: today
@@ -30,8 +30,10 @@ order:
 1. **Endpoint filter (applied first, all data):** only rows where
    `endpoint` is one of *Growth, Development, Reproduction, Mortality,* or
    *Growth + Development* are retained — i.e., whole-organism/apical
-   endpoints. Behavior, Histology, and Subcellular (gene/protein) endpoints
-   are excluded.
+   endpoints. `ToxSummary.csv` already holds only these endpoints, since
+   Behavior, Histology and Subcellular (gene/protein) results are excluded
+   by the Table 1 screening criteria; the filter is kept as a guard so the
+   derivation cannot silently widen if rows are added later.
 2. **Species scope:** only rows flagged `ca_relevant == "Yes"` are used, the
    same scope as the California Relevant SSD in `SSD.qmd`.
 3. **Censored values:** any test reporting only a NOEC (no LOEC) or only a
@@ -252,12 +254,14 @@ ex[order(ex$reason, ex$binomial),
 
 Section IV.E.1 defines the acute value for cladocerans as the 48-hr EC50
 based on the percentage of organisms immobilised plus the percentage
-killed. The dataset contains two 48-hr *Daphnia magna* EC50s recorded under
-a Behavior endpoint (EC50 = 2.0 and 2.8 µg/L), which might appear to meet
-that definition. They do not: those endpoints measure swimming speed and
-hopping frequency, not immobilisation plus death, so they are sublethal
-behavioural responses rather than the severe-effect metric IV.E requires.
-They remain excluded by the Step 2 endpoint filter.
+killed. Two 48-hr *Daphnia magna* EC50s in the literature (EC50 = 2.0 and
+2.8 µg/L, Pawlik-Skowrońska & Bownik 2021) might appear to meet that
+definition. They do not: those endpoints measure swimming speed and hopping
+frequency, not immobilisation plus death, so they are sublethal behavioural
+responses rather than the severe-effect metric IV.E requires. They are
+excluded by the Table 1 screening criteria and so are absent from
+`ToxSummary.csv`; the point is recorded here because the values are low
+enough to look decisive if encountered elsewhere.
 :::
 
 ```{r acute-smav-gmav}
@@ -369,22 +373,22 @@ fish, one invertebrate, and one acutely sensitive freshwater species
 Acute Value and a Chronic Value here, so the Final Acute-Chronic Ratio also
 falls short of the minimum.
 
-## Step 8 — Final result: CCC
+## Step 8 — Final result: Final Chronic Value (FCV)
 
 ```{r ccc}
-CCC <- FAV / FACR
+FCV <- FAV / FACR
 
-data.frame(quantity = c("FAV (ug/L)", "FACR (unitless)", "CCC = FAV/FACR (ug/L)"),
-           value = c(FAV, FACR, CCC))
+data.frame(quantity = c("FAV (ug/L)", "FACR (unitless)", "FCV = FAV/FACR (ug/L)"),
+           value = c(FAV, FACR, FCV))
 ```
 
 ```{r ccc-inline}
 #| echo: false
-if (is.na(CCC)) {
-  cat("CCC cannot be calculated: the Final Acute Value is undefined with",
+if (is.na(FCV)) {
+  cat("FCV cannot be calculated: the Final Acute Value is undefined with",
       N_acute, "acute genera (four required).\n")
 } else {
-  cat(sprintf("CCC = %.4f ug/L microcystin-LR\n", CCC))
+  cat(sprintf("FCV = %.4f ug/L microcystin-LR\n", FCV))
 }
 ```
 
@@ -512,12 +516,15 @@ families are
 `r paste(setdiff(CATS, cov_ca$chronic_any), collapse = ", ")`.
 
 **The benthic crustacean gap is real, not a reporting artefact.** No
-benthic crustacean appears at any scope in this dataset on an apical
-endpoint. Two are present outside the California-relevant scope —
-*Macrobrachium rosenbergii* and *Litopenaeus vannamei* — but they
-contribute only growth, reproduction and sub-organismal results, which are
-not severe-effect measures and could not serve as Acute Values however they
-were reported. The final row of the totals table counts any apical acute
+benthic crustacean appears at the California-relevant scope at all. One is
+present outside it, *Macrobrachium rosenbergii*, but it contributes only
+growth and reproduction results, which are not severe-effect measures and
+could not serve as Acute Values however they were reported. (A second,
+*Litopenaeus vannamei*, reports only histology and subcellular endpoints
+and is excluded by the Table 1 criteria before this stage.) The gap is
+therefore a missing test, not a missing number: no new reporting of
+existing studies would fill it. The final row of the totals table counts
+any apical acute
 endpoint rather than mortality alone, and is shown to make that distinction
 explicit rather than as a meaningful level of coverage.
 
@@ -564,14 +571,10 @@ LOEC, since the Chronic Value is their geometric mean (Section VI.F) and a
 censored one-sided result cannot produce one.
 
 Only apical endpoints appear — mortality, growth, development and
-reproduction. Behavior, histology and subcellular results are excluded,
-which removes three species that have nothing else (American bullfrog,
-Asian clam and rotifer). The filter matters most for the LC50/EC50 column:
-several of the reported effect concentrations in this dataset are for
-behavioral endpoints such as swimming speed, which are not severe-effect
-measures under Section IV.E. Development and the combined
-`Growth + Development` endpoint are both reported here as growth, so the
-table carries three endpoint labels rather than five.
+reproduction — since `ToxSummary.csv` now holds only the endpoints the
+Table 1 criteria admit. Development and the combined `Growth + Development`
+endpoint are both reported here as growth, so the table carries three
+endpoint labels rather than five.
 
 ```{r coverage-species}
 #| echo: false
@@ -691,13 +694,13 @@ the filters in Steps 2–4.
 #| echo: false
 data.frame(
   quantity = c("Final Acute Value", "Final Acute-Chronic Ratio",
-               "CCC = FAV / FACR"),
+               "FCV = FAV / FACR"),
   value = c(ifelse(is.na(FAV), "not calculable (2 genera, 4 required)",
                    format(signif(FAV, 4))),
             ifelse(is.na(FACR), "not calculable",
                    format(signif(FACR, 4))),
-            ifelse(is.na(CCC), "not calculable",
-                   format(signif(CCC, 4)))))
+            ifelse(is.na(FCV), "not calculable",
+                   format(signif(FCV, 4)))))
 ```
 
 ## Departures from EPA (1985) test acceptability rules
@@ -802,14 +805,11 @@ dn$noec_equals_value_over_10 <- ifelse(
   !is.na(dn$noec_ug_l) &
     abs(dn$noec_ug_l - dn$other_dose_num / 10) <= 0.01 * dn$other_dose_num / 10,
   "yes", "no")
-dn$retained_by_endpoint_filter <- ifelse(dn$endpoint %in% KEEP_ENDPOINTS,
-                                          "yes", "no")
 dn[, c("Species", "endpoint", "noec_ug_l", "other_dose_ug_l",
-       "noec_equals_value_over_10", "retained_by_endpoint_filter")]
+       "noec_equals_value_over_10")]
 ```
 
-The practical effect on this derivation is nil. Most rows carrying a
-derived NOEC report sub-organismal endpoints and are removed by the Step 2
-endpoint filter, and the derivation reads the reported EC50 or LC50 rather
-than the `noec_ug_l` column in any case, so no derived value enters it. The
+The practical effect on this derivation is nil, because the derivation
+reads the reported EC50 or LC50 rather than the `noec_ug_l` column, so no
+derived value enters it. The
 convention matters in `SSD.qmd`, which draws on `noec_ug_l` directly.

@@ -32,8 +32,10 @@ Four data-preparation decisions are applied before fitting, in this order:
 
 1. **Endpoint filter:** only apical endpoints (*Growth, Development,
    Reproduction, Mortality,* or *Growth + Development*) are retained.
-   Sub-organismal endpoints (Behavior, Histology, Subcellular) are excluded
-   because they do not represent whole-organism effects.
+   Sub-organismal endpoints (Behavior, Histology, Subcellular) do not
+   represent whole-organism effects and are excluded by the Table 1
+   screening criteria, so `ToxSummary.csv` does not contain them; the
+   filter is kept as a guard against rows added later.
 2. **NOEC derivation:** where a NOEC is directly reported it is used as-is.
    Where only a LOEC is available, `NOEC = LOEC / 2` is used as a conservative
    surrogate — this follows a common practice of treating the midpoint between
@@ -57,7 +59,7 @@ Four data-preparation decisions are applied before fitting, in this order:
 
 The scope is `ca_relevant == "Yes"` throughout: species judged relevant to
 California conditions, comprising residents and widely used non-native test
-species. This matches the CCC derivation in `CCC.qmd`.
+species. This matches the ACR derivation in `ACR.qmd`.
 
 The output is a **two-panel figure**. Panel A uses chronic data only — the
 chronic SSD. Panel B adds acute data converted to chronic equivalents with
@@ -129,10 +131,6 @@ tox_dat %>%
             noec_is_value_over_10 =
               if_else(!is.na(noec_ug_l) &
                         abs(noec_ug_l - value/10) <= 0.01 * value/10,
-                      "yes", "no"),
-            retained_by_endpoint_filter =
-              if_else(endpoint %in% c("Growth", "Development", "Reproduction",
-                                      "Mortality", "Growth + Development"),
                       "yes", "no"))
 
 ```
@@ -221,7 +219,7 @@ via `predict()` → plot.
 The `ca_relevant == "Yes"` filter retains species judged relevant to
 California aquatic environments — including both residents and widely used
 non-native test species (e.g., standard lab strains). This is the same scope
-as the CCC derivation in `CCC.qmd`.
+as the ACR derivation in `ACR.qmd`.
 
 The figure has two panels, corresponding to the first two threshold
 approaches in the manuscript. **Panel A** is the chronic SSD: median chronic
@@ -267,7 +265,7 @@ wrap_elements(cowplot::get_legend(p_acr)) /
   by 100. This is the intended combination of the two assessment factors, but
   it means those rows rest on a larger extrapolation than rows carrying a
   reported NOEC.
-- **The CCC derivation in `CCC.qmd` uses the reported EC50/LC50 instead.**
+- **The ACR derivation in `ACR.qmd` uses the reported EC50/LC50 instead.**
   Where a Mortality row reports an effect concentration, that derivation
   takes the reported value as the Acute Value rather than the derived NOEC
   used here. The two documents therefore treat the same source rows
