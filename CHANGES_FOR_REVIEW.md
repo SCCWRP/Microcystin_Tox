@@ -170,17 +170,52 @@ Of **148 workbook values, 63 appear in the dataset and 85 do not.** Most of the
 duplicates, crude-extract studies, and plants/algae (*Lemna*, *Wolffia*,
 *Cladophora*), which would feed a Final Plant Value under XI.C rather than the
 SSD. After filtering to apical endpoints on CA-relevant species, **22 remain**,
-and those reduce to three real gaps:
+and those reduce to **four** real gaps (see the correction below - it was first reported
+as three):
 
 | Gap | Status |
 |---|---|
 | *D. magna* (Shahmohamadloo) 21-d LC50 85.72, EC50 45.85 | **ADDED** - the rows existed but the dose metrics had never been carried across. Same omission as the *C. dubia* fix. No numerical effect: both rows are chronic, so they create no Acute Value. |
 | *Hexagenia* (Shahmohamadloo) 21-d NOEC 100 | **ADDED** - HC5 0.0705 -> 0.0734. Unbounded, so it yields no ChV under VI.F and the ACR is unchanged. Family count stays 3 of 8. |
 | *Brachionus calyciflorus* (Huang 2012) LOEC 1, LOEC 0.001, NOEC 200 | **NOT ADDED** - endpoints are mictic rate and sex ratio, ruled non-apical. Worth noting the LOEC of 0.001 µg/L is three orders of magnitude below anything else here and would have dominated the SSD. |
+| *Diaptomus birgei* (DeMott 1991) 48-h LC50 450 and 1000 | **CORRECTED** - found only when the user asked. The row carried `LOEC 500`, a value absent from the paper (correction 10). Replaced by two rows, one per test design. No numerical effect while `ca_relevant = No`; if that call changes, HC5 0.0734 -> 0.0837. |
 
 One correction to the check itself: it first flagged *O. mykiss* Tencalla
 NOEC 73.1 as missing. It is not - the dataset holds 73. The matcher was
 comparing at full precision.
+
+### The check had a blind spot, and the user found it
+
+It matched workbook values **numerically**. For values that are not clean
+numbers it fell back to asking only *"does this species appear in the dataset
+at all"* and marked them present without checking the value. **Five workbook
+values** sit in that blind spot: both *Diaptomus birgei* LC50 ranges, the
+*Lampsilis* unbounded NOEC, the *Salmo trutta* `41-57` LOEC, and the
+*O. mykiss* congener-split LOEC.
+
+All five were re-checked by hand. *O. mykiss* and *Salmo trutta* are present
+and correct. **The *Diaptomus* LC50s were not** - that is the fourth gap, and
+it turned out to be a value that does not exist in its source paper
+(correction 10 in section 4).
+
+> **A retraction.** An earlier version of this section, and the commit message
+> of `e8f4484`, stated that *Lampsilis siliquoidea* had no row in the dataset
+> and that the gap was open. **That was wrong.** The study is **Gene et al.
+> 2019** (Shahmohamadloo is a co-author, and the search keyed on co-author
+> names); the dataset **does** hold two *Lampsilis* rows, a 3-d NOEC of 22 and
+> a 28-d NOEC of 0.97 µg/L; and the species is **correctly excluded and could
+> never have been included** - the workbook flags both species *and* genus as
+> `No`, on the basis that *"California's native freshwater mussels are
+> Anodonta, Gonidea angulata and Margaritifera falcata; there is no native
+> Lampsilis."* Unlike *Diaptomus* and *Lymnaea* there is no "Uncertain" and no
+> group-level claim, so it is not a judgement call. Only the two LC50 dose
+> metrics are uncarried, on non-CA rows, with no effect on any analysis. The
+> pushed commit message cannot be amended; change log row 28 is the correction
+> of record.
+
+The lesson is narrow: the check is reliable for clean numeric values,
+unreliable for ranges and free text, and its follow-up must read the
+California flags before calling anything a gap.
 
 ### A silent-failure mode was found and closed
 
