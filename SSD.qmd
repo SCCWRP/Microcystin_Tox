@@ -104,13 +104,31 @@ invasive flagging) are identical between the two.
 #import
 tox_dat <- read.csv(file = "Data/ToxSummary.csv")
 
+# Apical endpoints used here. Kept in step with KEEP_ENDPOINTS in ACR.qmd.
+SSD_KEEP_ENDPOINTS <- c("Growth", "Development", "Reproduction", "Mortality",
+                        "Growth + Development")
+SSD_DROP_ENDPOINTS <- c("Behavior", "Behaviour", "Histology", "Subcellular (gene)",
+                        "Subcellular (protein)", "Subcellular (gene and protein)")
+
+# Guard: a row whose endpoint label matches neither list would be dropped by
+# the filter below without any warning, and would never appear in the SSD.
+unknown_ep <- setdiff(unique(trimws(tox_dat$endpoint)),
+                      c(SSD_KEEP_ENDPOINTS, SSD_DROP_ENDPOINTS))
+if (length(unknown_ep)) {
+  stop("Unrecognised endpoint label(s) in ToxSummary.csv: ",
+       paste(sQuote(unknown_ep), collapse = ", "),
+       ".\nAdd each to SSD_KEEP_ENDPOINTS or SSD_DROP_ENDPOINTS - and to the ",
+       "matching list in ACR.qmd. Rows with an unlisted label are silently ",
+       "ignored by both documents.", call. = FALSE)
+}
+
 # Shared pre-processing: NOEC derivation, endpoint filter, invasive flag
 tox_dat_base <- tox_dat %>%
   mutate(noec_ssd = case_when(
     !is.na(noec_ug_l) ~ noec_ug_l,
     is.na(noec_ug_l) & !is.na(loec_ug_l) ~ loec_ug_l/2
   )) %>%
-  filter(endpoint %in% c("Growth", "Development", "Reproduction", "Mortality", "Growth + Development")) %>%
+  filter(endpoint %in% SSD_KEEP_ENDPOINTS) %>%
   mutate(Species = if_else(note == "Invasive", paste0(Species, "*"), Species))
 
 # Chronic only — no acute data included

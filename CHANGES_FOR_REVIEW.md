@@ -1,6 +1,6 @@
 # Changes for review — microcystin threshold dataset
 
-Last updated 2026-12-14. Baseline for every comparison below is commit `c7f8b94`,
+Last updated 2026-12-14 (second pass). Baseline for every comparison below is
 the state of the repository before this work began.
 
 **Everything here is reversible and nothing has been published.** The point of
@@ -12,21 +12,21 @@ this document is to let you check the judgement calls, not just the arithmetic.
 
 | | Baseline | Now |
 |---|---|---|
-| ToxSummary rows | 104 | 82 |
+| ToxSummary rows | 104 | 84 |
 | Studies | 48 | 35 |
 | Species | 23 | 24 |
-| CA-relevant rows | 52 | 50 |
+| CA-relevant rows | 52 | 51 |
 | CA-relevant species / studies | 11 / 17 | 16 / 22 |
-| CA-relevant acute / chronic rows | 20 / 16 | 27 / 23 |
+| CA-relevant acute / chronic rows | 20 / 16 | 27 / 24 |
 | SSD species / families | 11 / 7 of 8 | 16 / 7 of 8 |
-| **HC5** | **0.0810 µg/L** | **0.0705 µg/L** |
+| **HC5** | **0.0810 µg/L** | **0.0734 µg/L** |
 | FAV / FACR / FCV | not derivable (2 genera) | **not derived — 5 of 8 families missing** |
 
 The HC5 moved down overall, i.e. more protective. It did not move smoothly:
-0.0810 → 0.1463 (adding *Hexagenia*, *C. dubia*, DeMott) → 0.0496 (*Moina*) →
-0.0483 (*Dugesia* measured NOEC) → 0.0608 (duplicate row removed) → 0.0581
-(*Hexagenia* measured NOEC) → **0.0705** (*Lymnaea*, which is tolerant and pulls
-the curve back up).
+0.0810 -> 0.1463 (adding *Hexagenia*, *C. dubia*, DeMott) -> 0.0496 (*Moina*) ->
+0.0483 (*Dugesia* measured NOEC) -> 0.0608 (duplicate row removed) -> 0.0581
+(*Hexagenia* measured NOEC) -> 0.0705 (*Lymnaea*, tolerant) -> **0.0734**
+(*Hexagenia* chronic row recovered from the workbook).
 
 The ACR route changed character rather than value. It previously failed for
 want of genera; there are now five (*Moina* 1.73, *Ceriodaphnia* 5.53,
@@ -38,7 +38,53 @@ III.D, instead of printing a number the data do not support.
 
 ---
 
-## 2. Scientific decisions you made, and what each one did
+## 2. What was added
+
+**17 rows across 6 studies and 6 species**, plus two values recovered onto
+existing rows. All other changes were edits or removals (sections 4 and 9).
+
+| Species | New? | Study | New? | Rows | Values (ug/L) | EPA family | CA-rel. |
+|---|---|---|---|---|---|---|---|
+| *Hexagenia* spp. | **new** | Smith et al. 2008 | **new** | 4 | LC50 1100; LC50 49; NOEC 10 / LOEC 100; NOEC 10000 | Insect | Yes |
+| *Moina macrocopa* | **new** | Nandini et al. 2021 | **new** | 3 | LC50 1.56; 1.30; 2.56 | Planktonic Crustacean | Yes |
+| *Daphnia pulex* | **new** | DeMott et al. 1991 | already cited | 1 | LC50 9600 | Planktonic Crustacean | Yes |
+| *Daphnia pulicaria* | **new** | DeMott et al. 1991 | already cited | 1 | LC50 21400 | Planktonic Crustacean | Yes |
+| *Daphnia hyalina* | **new** | DeMott et al. 1991 | already cited | 1 | LC50 11600 | Planktonic Crustacean | **No** - Palearctic |
+| *Lymnaea stagnalis* | **new** | Gerard et al. 2005 | **new** | 3 | NOEC 33; NOEC 33; LOEC 33 | Rotifera/Annelida/Mollusca | Yes* |
+| *Lymnaea stagnalis* | **new** | Lance et al. 2011 | **new** | 3 | LOEC 33; LOEC 33; LOEC 33 | Rotifera/Annelida/Mollusca | Yes* |
+
+**All six species are new to the dataset**; four of the five studies are new
+(DeMott 1991 was already cited for *Diaptomus birgei*). Endpoints are listed in
+section 5 and in the `note` column rather than here, to keep the table readable.
+
+Species count moved 23 -> 24 overall, because these six arrived while **five
+were lost** to the apical-endpoint trim: *Lithobates catesbeianus*,
+*Corbicula fluminea*, *Radix swinhoei*, *Litopenaeus vannamei* and
+*Brachionus calyciflorus*.
+
+\* *Lymnaea*'s California relevance rests on a native-genus call that needs
+checking - see section 7, item 5.
+
+**Which of these actually moved a number:**
+
+- ***Moina*** became the most sensitive genus in the dataset (GMAV 1.73 ug/L)
+  and drove the single largest drop in the HC5, 0.1463 -> 0.0496.
+- ***Lymnaea*** is tolerant (16.5 ug/L in the SSD) and pushed it back up,
+  0.0581 -> 0.0705.
+- ***Hexagenia*** supplies the Insect family and a third acute genus.
+- **DeMott** added two CA-relevant *Daphnia*; they are insensitive, so they
+  raised the HC5. *D. hyalina* is recorded but enters no analysis.
+
+**Two families were newly represented - and neither closed the gap.** Insect
+(*Hexagenia*) and Rotifera/Annelida/Mollusca (*Lymnaea*) now appear in the
+dataset, but a family only counts toward the FAV if it has an acceptable
+**Acute Value**, i.e. a reported LC50 or EC50. Every *Lymnaea* row is a chronic
+limit test with no LC50, so the count stands at **3 of 8** and the FAV, FACR
+and FCV remain suppressed.
+
+---
+
+## 3. Scientific decisions you made, and what each one did
 
 | Decision | Effect |
 |---|---|
@@ -56,7 +102,7 @@ III.D, instead of printing a number the data do not support.
 
 ---
 
-## 3. Corrections found in the data
+## 4. Corrections found in the data
 
 1. **Wan 2021 unit error (1000×)** — NOEC 6.25→6250, LOEC 10→10000,
    EC50 13.46→13460 µg/L. Changed the ACR from 0.3022 to 302.2 and removed the
@@ -78,10 +124,20 @@ III.D, instead of printing a number the data do not support.
    "Gerard & Poullain 2005" and called it a paper already cited. Both wrong:
    Gerard & Poullain 2005 is the *Potamopyrgus* paper, and the rows come from
    **two** papers — Gerard, Brient & Le Rouzic 2005 and Lance et al. 2011.
+10. ***Diaptomus birgei* LOEC 500 — a value that is not in the paper.** The
+    row carried `LOEC 500 µg/L`, present and byte-identical in `75ebcfc`, the
+    earliest commit holding `ToxSummary.csv`, and Mehinto-inherited. The PDF
+    confirms DeMott's Table 1 gives 48-h LC50 **0.45 µg/mL** (95% CI
+    0.29–0.58) single-species and **1.00** (0.69–1.46) multispecies — i.e.
+    **450 and 1000 µg/L** — and the abstract calls *D. birgei* the most
+    sensitive species tested. **No 500 appears anywhere.** Most likely 0.45
+    rounded to 0.5 and put in the wrong column. Every *Daphnia* value in the
+    same table matches both Alvina's extraction and Smith 2008's independent
+    reproduction of it. **Fixed:** replaced by two rows, one per test design.
 
 ---
 
-## 4. The *Lymnaea* addition — judgement calls to check
+## 5. The *Lymnaea* addition — judgement calls to check
 
 All six rows are **single-concentration limit tests at 33 µg/L**, so no row is
 bounded on both sides and **none yields a ChV under Section VI.F**.
@@ -103,7 +159,51 @@ bounded on both sides and **none yields a ChV under Section VI.F**.
 
 ---
 
-## 5. Open items — your call
+## 6. Workbook-to-dataset coverage check (2026-12-14)
+
+Prompted by noticing that *Hexagenia* read as a new species even though the
+change log recorded correcting a *Hexagenia* NOEC. It did: that row was in the
+workbook and had never been carried into `ToxSummary.csv`.
+
+Of **148 workbook values, 63 appear in the dataset and 85 do not.** Most of the
+85 are legitimate: non-apical endpoints, non-CA species, shorter-duration
+duplicates, crude-extract studies, and plants/algae (*Lemna*, *Wolffia*,
+*Cladophora*), which would feed a Final Plant Value under XI.C rather than the
+SSD. After filtering to apical endpoints on CA-relevant species, **22 remain**,
+and those reduce to three real gaps:
+
+| Gap | Status |
+|---|---|
+| *D. magna* (Shahmohamadloo) 21-d LC50 85.72, EC50 45.85 | **ADDED** - the rows existed but the dose metrics had never been carried across. Same omission as the *C. dubia* fix. No numerical effect: both rows are chronic, so they create no Acute Value. |
+| *Hexagenia* (Shahmohamadloo) 21-d NOEC 100 | **ADDED** - HC5 0.0705 -> 0.0734. Unbounded, so it yields no ChV under VI.F and the ACR is unchanged. Family count stays 3 of 8. |
+| *Brachionus calyciflorus* (Huang 2012) LOEC 1, LOEC 0.001, NOEC 200 | **NOT ADDED** - endpoints are mictic rate and sex ratio, ruled non-apical. Worth noting the LOEC of 0.001 µg/L is three orders of magnitude below anything else here and would have dominated the SSD. |
+
+One correction to the check itself: it first flagged *O. mykiss* Tencalla
+NOEC 73.1 as missing. It is not - the dataset holds 73. The matcher was
+comparing at full precision.
+
+### A silent-failure mode was found and closed
+
+The *Hexagenia* row reports one unbounded NOEC covering two endpoints ("no
+lethality and no growth impairment"), so it was first labelled
+`Mortality + Growth`. **Both documents ran clean and the number did not move.**
+Each filters endpoints against a fixed whitelist and drops anything
+unrecognised *without warning* - the row was in the data and invisible to the
+analysis. Only checking the HC5 caught it.
+
+`ACR.qmd` and `SSD.qmd` now **stop with an explicit error** naming any
+unrecognised endpoint label. The guard was tested by re-injecting
+`Mortality + Growth`: both documents fail loudly. Any future label - a typo or
+a new category - is now caught rather than silently ignored.
+
+The row itself was recorded as a single `Mortality` row with the growth result
+in the `note`, so one test contributes one datum. Splitting it into separate
+Mortality and Growth rows would have put *Hexagenia* at 55 instead of 10 and
+the HC5 at 0.0772 instead of 0.0734.
+
+---
+
+## 7. Open items — your call
 
 1. **Six NOECs remain derived** as LC50/10 (three DeMott, three *Moina*). Each
    is labelled in the `note` column. Both papers report only LC50s for
@@ -112,15 +212,29 @@ bounded on both sides and **none yields a ChV under Section VI.F**.
    and *Moina* 24 h against IV.E.1's 48 h; *Hexagenia* 72 h against IV.E.3's
    96 h. Computed and reported in `ACR.qmd`. Retained because removing them
    would leave too few genera to demonstrate anything.
-3. **22 of 82 rows are Mehinto-inherited and never independently verified**
+3. **22 of 84 rows are Mehinto-inherited and never independently verified**
    against the primary literature — including the Gelinas rows that produced
    the duplicate above.
 4. **Nominal-concentration rule cannot be audited from the data.**
    `ToxSummary.csv` records no quantification method.
+5. ***Lymnaea*'s native-genus basis needs checking.** The workbook justifies
+   it with "Lymnaeid pond snails generally are native to California" - that is
+   a claim about **Lymnaeidae, the family**, not about *Lymnaea*, the genus.
+   A California species list for the family runs heavily to *Galba*,
+   *Stagnicola*, *Lanx*, *Radix* and *Pseudosuccinea*; the only *Lymnaea* on it
+   is *L. stagnalis* itself. If so, "native species in genus" is circular - it
+   reduces to the species claim, which the FWGNA account the workbook cites
+   says has no recent Californian records. NatureServe ranks it SNR (unranked)
+   in California. COUNTER-ARGUMENT: the genus concept is contested, and Correa
+   et al. (2010) argued *Lymnaea* should absorb much of what is now called
+   *Stagnicola* - under that reading the basis holds. Worth a definitive check
+   in GBIF or CNDDB rather than a web search. **If *Lymnaea* were dropped the
+   HC5 would return to roughly 0.0581 µg/L** and CA-relevant counts to 15
+   species across 20 studies.
 
 ---
 
-## 6. Manuscript errors on record
+## 8. Manuscript errors on record
 
 These are in the Word document, not the repository:
 
@@ -131,15 +245,15 @@ These are in the Word document, not the repository:
    there are now 16 CA-relevant species.
 4. §3.2 says the modified SSD spans "six different families" — it is seven.
 5. §3.1's counts need refreshing: **35 studies**, **16 CA-relevant species**,
-   **27 acute + 23 chronic** CA-relevant rows.
+   **27 acute + 24 chronic** CA-relevant rows.
 
 ---
 
-## 7. Where to look
+## 9. Where to look
 
 - `Data/ToxSummary.csv` — column 19, `revision_since_2026_12_10`, says for every
   row whether it was added, changed (with the specific edit) or untouched:
-  **59 unchanged, 7 changed, 10 added 2026-12-11, 6 added 2026-12-14**.
+  **59 unchanged, 7 changed, 17 added**.
 - `Data/ToxSummary_removed_rows.csv` — all 38 removed rows with a
   `removal_reason`. 17 of them were CA-relevant.
 - `Data/microcystin_toxicity_values_LTH_merged.xlsx`, "LTH change log" — 23

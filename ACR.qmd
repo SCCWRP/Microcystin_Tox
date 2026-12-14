@@ -104,6 +104,28 @@ parse_genus <- function(species_col) {
 
 KEEP_ENDPOINTS <- c("Growth", "Development", "Reproduction", "Mortality",
                     "Growth + Development")
+
+# Endpoints deliberately excluded as non-apical. Listed explicitly so that an
+# unrecognised label is treated as an error rather than silently dropped.
+DROP_ENDPOINTS <- c("Behavior", "Behaviour", "Histology", "Subcellular (gene)",
+                    "Subcellular (protein)", "Subcellular (gene and protein)")
+
+# Guard: both this document and SSD.qmd filter on a fixed list of endpoint
+# labels. A row carrying any other label - a typo, or a new category added to
+# ToxSummary.csv - would pass every other check and simply never reach the
+# analysis. Fail loudly instead.
+check_endpoints <- function(ep) {
+  unknown <- setdiff(unique(trimws(ep)), c(KEEP_ENDPOINTS, DROP_ENDPOINTS))
+  if (length(unknown)) {
+    stop("Unrecognised endpoint label(s) in ToxSummary.csv: ",
+         paste(sQuote(unknown), collapse = ", "),
+         ".\nAdd each to KEEP_ENDPOINTS (apical, used) or DROP_ENDPOINTS ",
+         "(non-apical, excluded) - and to the matching list in SSD.qmd. ",
+         "Rows with an unlisted label are silently ignored by both documents.",
+         call. = FALSE)
+  }
+  invisible(TRUE)
+}
 ```
 
 ## Step 1 — Load data and parse genus
@@ -128,6 +150,7 @@ table(df$endpoint)
 ## Step 2 — Apply the endpoint filter (upfront, before any other filter)
 
 ```{r endpoint-filter}
+check_endpoints(df$endpoint)
 df_ep <- df[df$endpoint %in% KEEP_ENDPOINTS, ]
 cat("Rows before endpoint filter:", nrow(df), "\n")
 cat("Rows after endpoint filter: ", nrow(df_ep), "\n")
