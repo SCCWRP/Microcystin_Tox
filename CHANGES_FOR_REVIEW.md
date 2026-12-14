@@ -339,8 +339,35 @@ row. It is now two rows from the same test.
 The NOEC is still unbounded, so it yields no Chronic Value under VI.F, the ACR
 is unchanged, and the family count stays 3 of 8.
 
-> **Still open, and worth a look:** *Lymnaea* has the same shape. The workbook
-> holds **5** *Lymnaea* rows; the dataset holds **6**, because one row reading
-> *"survival, growth and locomotion all unaffected"* was split into Mortality
-> and Growth when the species was added. That split predates this decision and
+**The *Lymnaea* row split was checked, and is correct.** The workbook holds 5
+rows and the dataset 6. The mapping is one-to-one except a single Gerard row
+reading *"survival, growth and locomotion all unaffected"* (NOEC 33), which
+became a **Mortality** row and a **Growth** row, locomotion correctly dropped
+as non-apical. That is one test reporting two apical endpoints - exactly the
+*Hexagenia* case decided the same day, so the two are now consistent. No
+change made. *Caveat:* neither the Gerard 2005 nor the Lance 2011 PDF is in
+the project folders, so this rests on Alvina's notes, marked "Verified - full
+text" for all five rows, not on the papers themselves.
+NA
 > happens to agree with it, but it was never explicitly reviewed.
+
+## 11. *Lymnaea stagnalis* confirmed a California native species (2026-12-14)
+
+LTH: ***Lymnaea stagnalis* is a California native species and is therefore**
+**California relevant.** Species-level status goes from *Uncertain* to **Yes**
+in the workbook (5 rows) and `ca_native` from `No` to **`Yes`** in the dataset
+(6 rows).
+
+**No number moves** - `ca_relevant` was already `Yes`, so the HC5 stays
+**0.0772 µg/L**. What changes is the *ground* of the inclusion: it no longer
+depends on the native-genus argument at all.
+
+That matters because the native-genus argument is precisely what failed for
+*Diaptomus*. The superseded *Lymnaea* basis closed with *"Lymnaeid pond snails
+generally are native to California"* - a **family**-level claim offered against
+a genus-level column, the same conflation found in the *Diaptomus* basis. It
+had also noted that the Freshwater Gastropods of North America account reports
+no recent Californian records. **Neither is load-bearing now.**
+
+Accepted name verified against GBIF: ***Lymnaea stagnalis* (Linnaeus, 1758)**,
+basionym *Helix stagnalis* Linnaeus, 1758.
