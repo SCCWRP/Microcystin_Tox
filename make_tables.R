@@ -1,14 +1,20 @@
 # make_tables.R ---------------------------------------------------------------
 #
-# Regenerates the two manuscript tables from Data/ToxSummary.csv so that neither
-# is ever retyped by hand:
+# Regenerates the manuscript tables from Data/ToxSummary.csv so that none of
+# them is ever retyped by hand:
 #
 #   Table S1  (Supporting Information) - the full toxicity dataset, formatted
 #             for publication: internal bookkeeping columns dropped, a derived
 #             -value flag added, one row per record.
 #
-#   Table 3   (manuscript) - Species Mean Acute Value, Species Mean Chronic
-#             Value and the acute-chronic ratio, by EPA taxonomic category.
+#   Table 3   (manuscript) - "Summary of fit-for-purpose data for
+#             California-relevant species available for threshold development":
+#             one row per California-relevant species, grouped by required
+#             taxonomic family, counting the endpoints available to each of the
+#             four analyses.
+#
+#   Also written, not a numbered manuscript table but useful for review:
+#   SMAV_SMCV_ACR_by_species - the species-level inputs to the FAV and FACR.
 #
 # Run from the project root:
 #     Rscript make_tables.R
@@ -16,25 +22,41 @@
 # Outputs land in Tables/ as both .csv (for import into Word/Excel) and .md
 # (for reading in a diff or pasting into a review document).
 #
-# WHY TABLE 3 IS BUILT BY RUNNING ACR.qmd RATHER THAN RECOMPUTING:
-# the SMAV/SMCV/ACR values depend on the full chain of EPA filters in ACR.qmd
-# (apical-endpoint filter, California scope filter, Section VI.F bounded-ChV
-# rule, Section IV.G geometric means). Duplicating that chain here would create
-# a second implementation that could silently drift from the one that produces
-# the rendered analysis. Instead this script executes ACR.qmd's own code and
-# lifts the finished table out of its environment, so Table 3 cannot disagree
-# with the document it comes from.
+# WHY THE MANUSCRIPT TABLES ARE BUILT BY RUNNING ACR.qmd RATHER THAN
+# RECOMPUTING: which rows are "fit for purpose" depends on the full chain of
+# EPA filters in ACR.qmd - the apical-endpoint filter, the California scope
+# filter, the Section VI.F rule that a Chronic Value needs BOTH a NOEC and a
+# LOEC, and the rule that an Acute Value needs a Mortality endpoint with a
+# reported LC50/EC50. Duplicating that chain here would create a second
+# implementation free to drift from the one that produces the rendered
+# analysis. Instead this script executes ACR.qmd's own code and counts its
+# finished objects, so the tables cannot disagree with the document.
 #
 # -----------------------------------------------------------------------------
 
-DATA_IN  <- file.path("Data", "ToxSummary.csv")
-ACR_QMD  <- "ACR.qmd"
-OUT_DIR  <- "Tables"
+DATA_IN <- file.path("Data", "ToxSummary.csv")
+ACR_QMD <- "ACR.qmd"
+OUT_DIR <- "Tables"
+
+# The eight families of EPA (1985) Section III.B.1, in the order the
+# manuscript presents them. Every one gets a row even when empty.
+EPA_FAMILIES <- c("Salmonid", "Second Fish Family", "Chordata",
+                  "Planktonic Crustacean", "Benthic Crustacean", "Insect",
+                  "Rotifera, Annelida, Mollusca", "Other Phylum")
+
+# Endpoint labels are collapsed for presentation: Development and
+# "Growth + Development" both report as growth, matching EP_ORDER in ACR.qmd.
+EP_COLLAPSE <- c(Mortality = "mortality", Growth = "growth",
+                 Development = "growth", `Growth + Development` = "growth",
+                 Reproduction = "reproduction")
+EP_DISPLAY_ORDER <- c("mortality", "growth", "reproduction")
+
+DASH <- "—"
 
 stopifnot(file.exists(DATA_IN), file.exists(ACR_QMD))
 if (!dir.exists(OUT_DIR)) dir.create(OUT_DIR)
 
-# Write a data frame as both CSV and a GitHub-flavoured markdown table.
+
 write_table <- function(df, stem, caption) {
   csv <- file.path(OUT_DIR, paste0(stem, ".csv"))
   md  <- file.path(OUT_DIR, paste0(stem, ".md"))
@@ -49,24 +71,53 @@ write_table <- function(df, stem, caption) {
     apply(df, 1, function(r) paste0("| ", paste(cell(r), collapse = " | "), " |")))
   writeLines(lines, md, useBytes = TRUE)
 
-  cat(sprintf("  %-34s %3d rows x %2d cols\n", basename(csv), nrow(df), ncol(df)))
+  cat(sprintf("  %-38s %3d rows x %2d cols\n", basename(csv), nrow(df), ncol(df)))
   invisible(df)
+}
+
+# Run ACR.qmd's code once and hand back its environment.
+acr_env <- function() {
+  if (!requireNamespace("knitr", quietly = TRUE))
+    stop("knitr is required to run ACR.qmd", call. = FALSE)
+  rfile <- file.path(tempdir(), "ACR_extracted.R")
+  suppressMessages(knitr::purl(ACR_QMD, output = rfile, quiet = TRUE))
+  env <- new.env()
+  suppressWarnings(suppressMessages(
+    capture.output(source(rfile, local = env, echo = FALSE))))
+  for (obj in c("df", "acute_usable", "chronic_usable", "summary_tab"))
+    if (!exists(obj, envir = env))
+      stop("ACR.qmd ran but produced no `", obj, "`; has a chunk been ",
+           "renamed or removed?", call. = FALSE)
+  env
+}
+
+# "Rainbow trout (Oncorhynchus mykiss)" -> "Rainbow trout (O. mykiss)".
+# Left alone when there is no binomial to abbreviate, e.g. "Hexagenia spp.".
+abbrev_species <- function(x) {
+  sub("\\(([A-Z])[a-z]+ (?!spp\\.)([a-z]+)\\)", "(\\1. \\2)", x, perl = TRUE)
+}
+
+# "mortality (2), growth (3)" from a vector of raw endpoint labels.
+endpoint_counts <- function(ep) {
+  if (!length(ep)) return(DASH)
+  lab <- EP_COLLAPSE[trimws(ep)]
+  if (anyNA(lab))
+    stop("Unrecognised endpoint label(s) for Table 3: ",
+         paste(sQuote(unique(trimws(ep)[is.na(lab)])), collapse = ", "),
+         ". Add them to EP_COLLAPSE.", call. = FALSE)
+  tab <- table(factor(lab, levels = EP_DISPLAY_ORDER))
+  tab <- tab[tab > 0]
+  if (!length(tab)) return(DASH)
+  paste(sprintf("%s (%d)", names(tab), as.integer(tab)), collapse = ", ")
 }
 
 
 # --- Table S1 ----------------------------------------------------------------
-# The dataset as readers should see it. Internal columns are dropped:
-#   source, ca_resident, ca_native, ca_native_genus  - screening bookkeeping
-#   revision_since_2026_12_10                        - our own audit trail
-#   note                                             - long provenance prose;
-#       the one scientifically material fact inside it (whether the NOEC was
-#       derived as LC50/10 rather than measured) is surfaced as its own column.
 
 make_table_s1 <- function() {
   d <- read.csv(DATA_IN, check.names = FALSE, colClasses = "character")
-
   derived <- grepl("DERIVED VALUE", d$note, fixed = TRUE)
-  blank   <- function(x) ifelse(is.na(x) | !nzchar(trimws(x)), "", trimws(x))
+  blank <- function(x) ifelse(is.na(x) | !nzchar(trimws(x)), "", trimws(x))
 
   s1 <- data.frame(
     `Species`                  = blank(d$Species),
@@ -85,12 +136,9 @@ make_table_s1 <- function() {
     `NOEC derived as LC50/10`  = ifelse(derived, "Yes", "No"),
     check.names = FALSE)
 
-  # Stable, reader-friendly order: category, then species, then reference.
   s1 <- s1[order(s1$`EPA taxonomic category`, s1$Species, s1$Reference), ]
-
   write_table(s1, "TableS1_toxicity_data",
               "Table S1. Microcystin toxicity records compiled for threshold derivation.")
-
   cat(sprintf("    %d records | %d California-relevant | %d with a derived NOEC\n",
               nrow(s1), sum(s1$`California relevant` == "Yes"),
               sum(s1$`NOEC derived as LC50/10` == "Yes")))
@@ -99,56 +147,105 @@ make_table_s1 <- function() {
 
 
 # --- Table 3 -----------------------------------------------------------------
-# Executes ACR.qmd's own code and lifts out `summary_tab`.
+# One row per California-relevant species, grouped by required family. The two
+# SSD columns count every fit-for-purpose record; the two ACR columns count
+# only the rows ACR.qmd itself accepted, so they match the analysis exactly.
 
-make_table_3 <- function() {
-  if (!requireNamespace("knitr", quietly = TRUE))
-    stop("knitr is required to extract Table 3 from ACR.qmd", call. = FALSE)
+make_table_3 <- function(env) {
+  d  <- get("df", envir = env)
+  ca <- d[trimws(d$ca_relevant) == "Yes", ]
+  au <- get("acute_usable",   envir = env)   # Mortality + reported LC50/EC50
+  cu <- get("chronic_usable", envir = env)   # NOEC and LOEC both present
 
-  rfile <- file.path(tempdir(), "ACR_extracted.R")
-  suppressMessages(knitr::purl(ACR_QMD, output = rfile, quiet = TRUE))
+  invasive <- unique(ca$Species[trimws(ca$note) == "Invasive"])
 
-  env <- new.env()
-  suppressWarnings(suppressMessages(
-    capture.output(source(rfile, local = env, echo = FALSE))))
+  rows <- list()
+  for (fam in EPA_FAMILIES) {
+    spp <- sort(unique(ca$Species[ca$group == fam]))
 
-  if (!exists("summary_tab", envir = env))
-    stop("ACR.qmd ran but produced no `summary_tab`; has the summary-table ",
-         "chunk been renamed or removed?", call. = FALSE)
+    if (!length(spp)) {                       # family with no usable species
+      rows[[length(rows) + 1]] <- data.frame(
+        fam = fam, sp = "none", nstud = "0",
+        a_ssd = DASH, c_ssd = DASH, a_acr = DASH, c_acr = DASH,
+        stringsAsFactors = FALSE)
+      next
+    }
 
-  st <- get("summary_tab", envir = env)
-  au <- get("acute_usable", envir = env)   # families with an acceptable Acute Value
+    for (k in seq_along(spp)) {
+      s  <- spp[k]
+      r  <- ca[ca$Species == s, ]
+      lab <- abbrev_species(s)
+      if (s %in% invasive) lab <- paste0(lab, "*")
+      rows[[length(rows) + 1]] <- data.frame(
+        fam   = if (k == 1) fam else "",     # family named once per block
+        sp    = lab,
+        nstud = as.character(length(unique(trimws(r$reference)))),
+        a_ssd = endpoint_counts(r$endpoint[r$chronic_acute == "acute"]),
+        c_ssd = endpoint_counts(r$endpoint[r$chronic_acute == "chronic"]),
+        a_acr = endpoint_counts(au$endpoint[au$Species == s]),
+        c_acr = endpoint_counts(cu$endpoint[cu$Species == s]),
+        stringsAsFactors = FALSE)
+    }
+  }
 
-  # trimws: format() pads to a common width, which leaves ragged leading
-  # spaces in both the CSV cells and the markdown table.
-  fmt <- function(x) ifelse(is.na(x), "—", trimws(format(signif(x, 4))))
+  t3 <- do.call(rbind, rows)
+  names(t3) <- c("Required taxonomic family", "Species in dataset",
+                 "Number of Studies", "Acute endpoints for SSDs (n)",
+                 "Chronic endpoints for SSDs (n)",
+                 "Acute LC50 or EC50 endpoints for ACR (n)",
+                 "Chronic paired NOEC-LOEC endpoints for ACR (n)")
 
-  t3 <- data.frame(
+  write_table(t3, "Table3_fit_for_purpose_data",
+              paste("Table 3. Summary of fit-for-purpose data for",
+                    "California-relevant species available for threshold",
+                    "development. Asterisks (*) indicate that a species is",
+                    "considered invasive to California."))
+
+  nsp <- sum(t3$`Species in dataset` != "none")
+  cat(sprintf("    %d species across %d of 8 families | %d acute and %d chronic rows accepted for the ACR\n",
+              nsp, length(unique(ca$group)), nrow(au), nrow(cu)))
+  empty <- EPA_FAMILIES[!EPA_FAMILIES %in% unique(ca$group)]
+  if (length(empty))
+    cat("    families with no California-relevant species: ",
+        paste(empty, collapse = "; "), "\n", sep = "")
+  t3
+}
+
+
+# --- species-level FAV/FACR inputs (not a numbered manuscript table) ----------
+
+make_smav_smcv <- function(env) {
+  st  <- get("summary_tab", envir = env)
+  fmt <- function(x) ifelse(is.na(x), DASH, trimws(format(signif(x, 4))))
+  out <- data.frame(
     `EPA taxonomic category` = st$group,
-    `Species`                = st$Species,   # carries the invasive asterisk
+    `Species`                = st$Species,     # carries the invasive asterisk
     `SMAV (ug/L)`            = fmt(st$SMAV),
     `SMCV (ug/L)`            = fmt(st$SMCV),
     `ACR`                    = fmt(st$ACR),
     `Among 4 lowest GMAVs`   = ifelse(nzchar(st$in_FAV), "Yes", ""),
     check.names = FALSE)
-
-  write_table(t3, "Table3_smav_smcv_acr",
-              paste("Table 3. Species Mean Acute Values, Species Mean Chronic",
-                    "Values and acute-chronic ratios by EPA taxonomic category.",
-                    "A dash marks the side with no usable data; an ACR requires both."))
-
-  cat(sprintf("    %d species | %d with an SMAV | %d with an SMCV | %d with an ACR\n",
-              nrow(st), sum(!is.na(st$SMAV)), sum(!is.na(st$SMCV)), sum(!is.na(st$ACR))))
-  cat(sprintf("    %d of 8 EPA families have an acceptable Acute Value (%s)\n",
-              length(unique(au$group)),
-              paste(sort(unique(au$group)), collapse = "; ")))
-  t3
+  write_table(out, "SMAV_SMCV_ACR_by_species",
+              paste("Species Mean Acute Values, Species Mean Chronic Values and",
+                    "acute-chronic ratios by EPA taxonomic category. Working",
+                    "table, not a numbered manuscript table."))
+  out
 }
 
 
 # --- run ---------------------------------------------------------------------
 
-cat("Regenerating manuscript tables from", DATA_IN, "\n\n")
-cat("Table S1 (Supporting Information)\n");  invisible(make_table_s1())
-cat("\nTable 3 (manuscript)\n");             invisible(make_table_3())
+cat("Regenerating tables from", DATA_IN, "\n\n")
+cat("Table S1 (Supporting Information)\n")
+invisible(make_table_s1())
+
+cat("\nRunning ACR.qmd to derive the fit-for-purpose counts...\n")
+env <- acr_env()
+
+cat("\nTable 3 (manuscript)\n")
+invisible(make_table_3(env))
+
+cat("\nSupporting working table\n")
+invisible(make_smav_smcv(env))
+
 cat("\nDone. Files are in ", normalizePath(OUT_DIR), "\n", sep = "")
