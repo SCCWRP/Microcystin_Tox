@@ -12,20 +12,20 @@ this document is to let you check the judgement calls, not just the arithmetic.
 
 | | Baseline | Now |
 |---|---|---|
-| ToxSummary rows | 104 | 84 |
+| ToxSummary rows | 104 | 85 |
 | Studies | 48 | 35 |
 | Species | 23 | 24 |
 | CA-relevant rows | 52 | 51 |
 | CA-relevant species / studies | 11 / 17 | 16 / 22 |
 | CA-relevant acute / chronic rows | 20 / 16 | 27 / 24 |
 | SSD species / families | 11 / 7 of 8 | 16 / 7 of 8 |
-| **HC5** | **0.0810 µg/L** | **0.0734 µg/L** |
+| **HC5** | **0.0810 µg/L** | **0.0772 µg/L** |
 | FAV / FACR / FCV | not derivable (2 genera) | **not derived — 5 of 8 families missing** |
 
 The HC5 moved down overall, i.e. more protective. It did not move smoothly:
 0.0810 -> 0.1463 (adding *Hexagenia*, *C. dubia*, DeMott) -> 0.0496 (*Moina*) ->
 0.0483 (*Dugesia* measured NOEC) -> 0.0608 (duplicate row removed) -> 0.0581
-(*Hexagenia* measured NOEC) -> 0.0705 (*Lymnaea*, tolerant) -> **0.0734**
+(*Hexagenia* measured NOEC) -> 0.0705 (*Lymnaea*, tolerant) -> **0.0772**
 (*Hexagenia* chronic row recovered from the workbook).
 
 The ACR route changed character rather than value. It previously failed for
@@ -176,9 +176,9 @@ as three):
 | Gap | Status |
 |---|---|
 | *D. magna* (Shahmohamadloo) 21-d LC50 85.72, EC50 45.85 | **ADDED** - the rows existed but the dose metrics had never been carried across. Same omission as the *C. dubia* fix. No numerical effect: both rows are chronic, so they create no Acute Value. |
-| *Hexagenia* (Shahmohamadloo) 21-d NOEC 100 | **ADDED** - HC5 0.0705 -> 0.0734. Unbounded, so it yields no ChV under VI.F and the ACR is unchanged. Family count stays 3 of 8. |
+| *Hexagenia* (Shahmohamadloo) 21-d NOEC 100 | **ADDED** - HC5 0.0705 -> 0.0772. Unbounded, so it yields no ChV under VI.F and the ACR is unchanged. Family count stays 3 of 8. |
 | *Brachionus calyciflorus* (Huang 2012) LOEC 1, LOEC 0.001, NOEC 200 | **NOT ADDED** - endpoints are mictic rate and sex ratio, ruled non-apical. Worth noting the LOEC of 0.001 µg/L is three orders of magnitude below anything else here and would have dominated the SSD. |
-| *Diaptomus birgei* (DeMott 1991) 48-h LC50 450 and 1000 | **CORRECTED** - found only when the user asked. The row carried `LOEC 500`, a value absent from the paper (correction 10). Replaced by two rows, one per test design. No numerical effect while `ca_relevant = No`; if that call changes, HC5 0.0734 -> 0.0837. |
+| *Diaptomus birgei* (DeMott 1991) 48-h LC50 450 and 1000 | **CORRECTED** - found only when the user asked. The row carried `LOEC 500`, a value absent from the paper (correction 10). Replaced by two rows, one per test design. No numerical effect: **LTH confirmed on 2026-12-14 that it is not California-relevant** - neither the species nor any other species of the genus occurs in California. The workbook, which had said otherwise, was corrected. |
 
 One correction to the check itself: it first flagged *O. mykiss* Tencalla
 NOEC 73.1 as missing. It is not - the dataset holds 73. The matcher was
@@ -234,7 +234,7 @@ a new category - is now caught rather than silently ignored.
 The row itself was recorded as a single `Mortality` row with the growth result
 in the `note`, so one test contributes one datum. Splitting it into separate
 Mortality and Growth rows would have put *Hexagenia* at 55 instead of 10 and
-the HC5 at 0.0772 instead of 0.0734.
+the HC5 at 0.0772 instead of 0.0772.
 
 ---
 
@@ -299,3 +299,48 @@ These are in the Word document, not the repository:
 **Both documents run clean. `ACR.html` and `SSD.html` are both stale — the
 *Lymnaea* rows landed after the last `ACR.html` render, and `SSD.html` has not
 been re-rendered since October.**
+
+## 10. Two decisions closed on 2026-12-14
+
+**1. *Diaptomus birgei* is not California-relevant.** LTH: *"neither the
+species nor other species from the same genus are in California."* This closes
+the *Diaptomus*/*Lymnaea* consistency question raised when the corrected DeMott
+values were entered.
+
+**The workbook was the file in error, not the dataset.** It had recorded
+"Native to California (species): Uncertain" and "native species in genus: Yes";
+both are now `No` and the basis text is replaced. `ToxSummary.csv` already
+carried all four flags as `No`, and has since the earliest commit - **no data
+change was needed there and no number moved.**
+
+The old basis read *"Diaptomid copepods generally are native and abundant in
+California"* - a claim about the **family** Diaptomidae, not about the genus,
+which is the test the column actually applies. It also said the species is
+"now generally placed in *Aglaodiaptomus*"; GBIF's backbone places it in
+***Onychodiaptomus*** - accepted name ***Onychodiaptomus birgei* (Marsh,
+1894)**, with *Diaptomus birgei* Marsh, 1894 as its synonym.
+
+***Lymnaea stagnalis* is unaffected** and stays California-relevant. The two
+species were raised together because their workbook flags were identical, but
+the determinations differ on the facts: there are native lymnaeids in
+California, and per LTH there is no *Diaptomus*. Its accepted name is
+***Lymnaea stagnalis* (Linnaeus, 1758)**, verified.
+
+**2. The *Hexagenia* 21-day row is split into Mortality and Growth.** The
+Shahmohamadloo test reported one unbounded NOEC of 100 µg/L covering both no
+lethality and no growth impairment, and had been entered as a single Mortality
+row. It is now two rows from the same test.
+
+| | *Hexagenia* value | HC5 |
+|---|---|---|
+| single row (previous) | 10 | 0.0734 |
+| **split (now)** | **55** | **0.0772** |
+
+The NOEC is still unbounded, so it yields no Chronic Value under VI.F, the ACR
+is unchanged, and the family count stays 3 of 8.
+
+> **Still open, and worth a look:** *Lymnaea* has the same shape. The workbook
+> holds **5** *Lymnaea* rows; the dataset holds **6**, because one row reading
+> *"survival, growth and locomotion all unaffected"* was split into Mortality
+> and Growth when the species was added. That split predates this decision and
+> happens to agree with it, but it was never explicitly reviewed.
