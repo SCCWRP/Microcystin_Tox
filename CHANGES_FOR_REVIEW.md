@@ -12,21 +12,29 @@ this document is to let you check the judgement calls, not just the arithmetic.
 
 | | Baseline | Now |
 |---|---|---|
-| ToxSummary rows | 104 | 85 |
-| Studies | 48 | 35 |
-| Species | 23 | 24 |
-| CA-relevant rows | 52 | 51 |
-| CA-relevant species / studies | 11 / 17 | 16 / 22 |
-| CA-relevant acute / chronic rows | 20 / 16 | 27 / 24 |
-| SSD species / families | 11 / 7 of 8 | 16 / 7 of 8 |
-| **HC5** | **0.0810 µg/L** | **0.0772 µg/L** |
+| ToxSummary rows | 104 | 62 |
+| Studies | 48 | 23 |
+| Species | 23 | 20 |
+| CA-relevant rows | 52 | 62 |
+| CA-relevant species / studies | 11 / 17 | 20 / 23 |
+| CA-relevant acute / chronic rows | 20 / 16 | 37 / 25 |
+| SSD species / families | 11 / 7 of 8 | 20 / 7 of 8 |
+| **HC5** | **0.0810 µg/L** | **0.0717 µg/L** |
 | FAV / FACR / FCV | not derivable (2 genera) | **not derived — 5 of 8 families missing** |
+
+`ToxSummary.csv` now holds **California-relevant rows ONLY** (62 of them), so the
+"ToxSummary rows" and "CA-relevant rows" lines are now the same number. The 76 rows
+that were screened out live in `ToxSummary_removed_rows.csv`.
 
 The HC5 moved down overall, i.e. more protective. It did not move smoothly:
 0.0810 -> 0.1463 (adding *Hexagenia*, *C. dubia*, DeMott) -> 0.0496 (*Moina*) ->
 0.0483 (*Dugesia* measured NOEC) -> 0.0608 (duplicate row removed) -> 0.0581
-(*Hexagenia* measured NOEC) -> 0.0705 (*Lymnaea*, tolerant) -> **0.0772**
-(*Hexagenia* chronic row recovered from the workbook).
+(*Hexagenia* measured NOEC) -> 0.0705 (*Lymnaea*, tolerant) -> 0.0772
+(*Hexagenia* chronic row recovered from the workbook) -> 0.1310 (*Hexagenia* 21-d row
+split; three non-apical Salmonid rows removed; *Xenopus laevis* added) -> 0.0859
+(**Lamb 2019 corrected** - the single largest move of the later rounds) -> 0.0873
+(*Cyprinus carpio*, Palikova 2003) -> **0.0717** (acute/chronic set by the published
+duration rule: chronic at 21 d, or 28 d for fish and mollusks).
 
 The ACR route changed character rather than value. It previously failed for
 want of genera; there are now five (*Moina* 1.73, *Ceriodaphnia* 5.53,
@@ -231,10 +239,15 @@ unrecognised endpoint label. The guard was tested by re-injecting
 `Mortality + Growth`: both documents fail loudly. Any future label - a typo or
 a new category - is now caught rather than silently ignored.
 
-The row itself was recorded as a single `Mortality` row with the growth result
-in the `note`, so one test contributes one datum. Splitting it into separate
-Mortality and Growth rows would have put *Hexagenia* at 55 instead of 10 and
-the HC5 at 0.0772 instead of 0.0772.
+The row was originally recorded as a single `Mortality` row with the growth result
+in the `note`, so one test contributed one datum. **It was split into separate
+Mortality and Growth rows on 2026-12-14**, which moved *Hexagenia* from 10 to 55 and
+the HC5 from 0.0734 to 0.0772. (An earlier draft of this document gave both figures as
+0.0772 and described the split as hypothetical; both are corrected here.)
+
+That 16-d *Hexagenia* row has since been reclassified **acute** under the duration
+rule, and it was the genus's only bounded chronic NOEC/LOEC pair - so *Hexagenia* now
+yields **no ACR at all**. See section 1.
 
 ---
 
