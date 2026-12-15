@@ -5,14 +5,14 @@
 | EPA taxonomic category | Species | SMAV (ug/L) | SMCV (ug/L) | ACR | Among 4 lowest GMAVs |
 |---|---|---|---|---|---|
 | Insect | Aedes aegypti* | 18110.000 | — | — |  |
-| Insect | Hexagenia spp. | 232.200 | 31.620 | 7.342 | Yes |
+| Insect | Hexagenia spp. | 232.200 | — | — | Yes |
 | Other Phylum | Dugesia japonica | 3557.000 | — | — |  |
 | Planktonic Crustacean | Bosmina longirostris | 26.300 | — | — | Yes |
 | Planktonic Crustacean | Ceriodaphnia dubia | 5.530 | — | — | Yes |
 | Planktonic Crustacean | Daphnia hyalina | 11600.000 | — | — |  |
-| Planktonic Crustacean | Daphnia magna | 4438.000 | 44.540 | 99.630 |  |
+| Planktonic Crustacean | Daphnia magna | 4438.000 | 44.540 | 99.63 |  |
 | Planktonic Crustacean | Daphnia pulex | 9600.000 | — | — |  |
 | Planktonic Crustacean | Daphnia pulicaria | 21400.000 | — | — |  |
 | Planktonic Crustacean | Moina macrocopa | 1.732 | — | — | Yes |
 | Salmonid | Oncorhynchus mykiss | — | 5.000 | — |  |
-| Second Fish Family | Cyprinus carpio* | — | 3.972 | — |  |
+| Second Fish Family | Cyprinus carpio* | — | 1.581 | — |  |

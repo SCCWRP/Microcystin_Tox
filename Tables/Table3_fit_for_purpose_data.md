@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|---|
 | Salmonid | Brown trout (S. trutta) | 1 | — | growth (2) | — | — |
 |  | Rainbow trout (O. mykiss) | 2 | mortality (1) | growth (3) | — | growth (2) |
-| Second Fish Family | Common carp (C. carpio)* | 1 | — | mortality (2), growth (4) | — | mortality (2), growth (3) |
+| Second Fish Family | Common carp (C. carpio)* | 1 | mortality (1), growth (2) | mortality (1), growth (2) | — | mortality (1), growth (1) |
 |  | Nile tilapia (O. niloticus) | 1 | mortality (1) | — | — | — |
 | Chordata | African clawed frog (X. laevis)* | 3 | mortality (3), growth (5) | — | — | — |
 | Planktonic Crustacean | Brine shrimp (A. salina) | 1 | mortality (1) | — | — | — |
@@ -18,10 +18,10 @@
 |  | Water flea (B. longirostris) | 1 | mortality (1) | — | mortality (1) | — |
 |  | Water flea (M. macrocopa) | 1 | mortality (3) | — | mortality (3) | — |
 | Benthic Crustacean | none | 0 | — | — | — | — |
-| Insect | Burrowing mayfly (Hexagenia spp.) | 2 | mortality (3) | mortality (1), growth (2) | mortality (2) | growth (1) |
+| Insect | Burrowing mayfly (Hexagenia spp.) | 2 | mortality (3), growth (1) | mortality (1), growth (1) | mortality (2) | — |
 |  | Midges (C. riparius) | 1 | mortality (1) | — | — | — |
 |  | Yellow fever mosquito (A. aegypti)* | 1 | mortality (2) | — | mortality (2) | — |
-| Rotifera, Annelida, Mollusca | Great pond snail (L. stagnalis) | 2 | — | mortality (2), growth (2), reproduction (2) | — | — |
+| Rotifera, Annelida, Mollusca | Great pond snail (L. stagnalis) | 2 | mortality (1), growth (1) | mortality (1), growth (1), reproduction (2) | — | — |
 |  | Mud snail (P. antipodarum)* | 1 | — | mortality (2), growth (2), reproduction (2) | — | — |
-|  | Rotifer (B. calyciflorus) | 1 | — | growth (1) | — | — |
+|  | Rotifer (B. calyciflorus) | 1 | growth (1) | — | — | — |
 | Other Phylum | Freshwater planarian (D. japonica) | 1 | mortality (1), growth (1) | — | mortality (1) | — |
