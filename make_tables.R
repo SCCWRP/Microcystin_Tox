@@ -135,16 +135,25 @@ make_table_s1 <- function() {
     `CA resident`              = blank(d$ca_resident),
     `CA native species`        = blank(d$ca_native),
     `CA native genus`          = blank(d$ca_native_genus),
-    `California relevant`      = blank(d$ca_relevant),
     `NOEC derived as LC50/10`  = ifelse(derived, "Yes", "No"),
     check.names = FALSE)
 
   s1 <- s1[order(s1$`EPA taxonomic category`, s1$Species, s1$Reference), ]
   write_table(s1, "TableS1_toxicity_data",
               "Table S1. Microcystin toxicity records compiled for threshold derivation.")
-  cat(sprintf("    %d records | %d California-relevant | %d with a derived NOEC\n",
-              nrow(s1), sum(s1$`California relevant` == "Yes"),
-              sum(s1$`NOEC derived as LC50/10` == "Yes")))
+  # ToxSummary.csv has held California-relevant records only since 2026-12-14,
+  # which is why Table S1 no longer carries a `California relevant` column: it
+  # would be uniformly "Yes". The three component flags stay, so a reader can
+  # still see on which ground each species qualifies. Guard the assumption.
+  if (!all(trimws(d$ca_relevant) == "Yes"))
+    stop("ToxSummary.csv contains ", sum(trimws(d$ca_relevant) != "Yes"),
+         " row(s) that are not California-relevant. Table S1 drops the ",
+         "`California relevant` column because it is meant to be constant; ",
+         "either restore that column or move those rows to ",
+         "ToxSummary_removed_rows.csv.", call. = FALSE)
+
+  cat(sprintf("    %d records, all California-relevant | %d with a derived NOEC\n",
+              nrow(s1), sum(s1$`NOEC derived as LC50/10` == "Yes")))
   s1
 }
 
