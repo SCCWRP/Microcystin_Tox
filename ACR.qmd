@@ -469,7 +469,9 @@ Under Section XI.B the Criterion Maximum Concentration is one-half of the
 Final Acute Value, and under Section XI.C the CCC is the lowest of the
 Final Chronic Value, the Final Plant Value, and the Final Residue Value.
 With no Final Acute Value, none of these can be derived from this dataset
-under the guidelines as written.
+under the guidelines as written. **No Final Plant Value is derived
+either**, on separate grounds: the screening criteria exclude plants, so no plant
+or algal record enters this analysis at any point.
 
 ## Limitations
 

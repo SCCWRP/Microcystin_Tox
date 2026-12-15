@@ -168,8 +168,8 @@ workbook and had never been carried into `ToxSummary.csv`.
 Of **148 workbook values, 63 appear in the dataset and 85 do not.** Most of the
 85 are legitimate: non-apical endpoints, non-CA species, shorter-duration
 duplicates, crude-extract studies, and plants/algae (*Lemna*, *Wolffia*,
-*Cladophora*), which would feed a Final Plant Value under XI.C rather than the
-SSD. After filtering to apical endpoints on CA-relevant species, **22 remain**,
+*Cladophora*), which the screening criteria exclude outright - **plants are not
+included in this analysis, and no Final Plant Value is derived under XI.C**. After filtering to apical endpoints on CA-relevant species, **22 remain**,
 and those reduce to **four** real gaps (see the correction below - it was first reported
 as three):
 
