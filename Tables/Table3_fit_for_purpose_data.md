@@ -7,7 +7,7 @@
 | Salmonid | Brown trout (S. trutta) | 1 | — | growth (2) | — | — |
 |  | Rainbow trout (O. mykiss) | 2 | mortality (1) | growth (3) | — | growth (2) |
 | Second Fish Family | Nile tilapia (O. niloticus) | 1 | mortality (1) | — | — | — |
-| Chordata | African clawed frog (X. laevis)* | 2 | mortality (2), growth (3) | — | — | — |
+| Chordata | African clawed frog (X. laevis)* | 3 | mortality (3), growth (5) | — | — | — |
 | Planktonic Crustacean | Brine shrimp (A. salina) | 1 | mortality (1) | — | — | — |
 |  | Daphnia (C. dubia) | 1 | mortality (1), reproduction (1) | — | mortality (1) | — |
 |  | Daphnia (D. hyalina) | 1 | mortality (1) | — | mortality (1) | — |

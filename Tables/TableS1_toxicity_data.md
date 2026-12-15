@@ -9,6 +9,9 @@
 | African clawed frog (Xenopus laevis) | Dvorakova et al. 2002, Environmental Toxicology, 17 | Embryonic | Growth | Microcystin-LR | 4 | acute | 500 |  |  |  | Chordata | Yes | No | No | No |
 | African clawed frog (Xenopus laevis) | Fischer and Dietrich, 2000, Aquatic Toxicology, 49 | Embryonic | Growth + Development | Microcystin-LR, RR | 5 | acute | 2000 |  |  |  | Chordata | Yes | No | No | No |
 | African clawed frog (Xenopus laevis) | Fischer and Dietrich, 2000, Aquatic Toxicology, 49 | Embryonic | Mortality | Microcystin-LR, RR | 5 | acute | 2000 |  |  |  | Chordata | Yes | No | No | No |
+| African clawed frog (Xenopus laevis) | Ondracek et al. 2015, Neuro Endocrinology Letters 36 (Suppl 1) | Embryonic | Growth | Microcystin-LR | 4 | acute |  | 500 |  | 1 | Chordata | Yes | No | No | No |
+| African clawed frog (Xenopus laevis) | Ondracek et al. 2015, Neuro Endocrinology Letters 36 (Suppl 1) | Embryonic | Mortality | Microcystin-LR | 4 | acute | 500 |  |  | 1 | Chordata | Yes | No | No | No |
+| African clawed frog (Xenopus laevis) | Ondracek et al. 2015, Neuro Endocrinology Letters 36 (Suppl 1) | Embryonic | Development | Microcystin-LR | 4 | acute | 500 |  |  | 1 | Chordata | Yes | No | No | No |
 | Burrowing mayfly (Hexagenia spp.) | Shahmohamadloo et al. 2020, Ecotoxicology and Environmental Safety 188 | Nymph | Mortality | Total microcystins (40% MC-LR, 60% [D-Asp3]MC-LR), cell-bound | 21 | chronic | 100 |  |  | 5 | Insect | No | No | Yes | No |
 | Burrowing mayfly (Hexagenia spp.) | Shahmohamadloo et al. 2020, Ecotoxicology and Environmental Safety 188 | Nymph | Growth | Total microcystins (40% MC-LR, 60% [D-Asp3]MC-LR), cell-bound | 21 | chronic | 100 |  |  | 5 | Insect | No | No | Yes | No |
 | Burrowing mayfly (Hexagenia spp.) | Smith et al. 2008, Environmental Toxicology 23 | Newly hatched nymph | Mortality | Microcystin-LR | 3 | acute | 10 | 100 | LC50 = 1100 | 6 | Insect | No | No | Yes | No |
