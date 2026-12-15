@@ -25,7 +25,9 @@ Criteria for the Protection of Aquatic Organisms and Their Uses* (Stephan et al.
 
 ## Data: `ToxSummary.csv`
 
-Each row is a single toxicity test result. Key columns:
+Each row is a single toxicity test result. The file holds **California-relevant records only**: non-relevant rows were moved to `Data/ToxSummary_removed_rows.csv` on 2026-12-14, in the same way non-apical rows had been. Every row therefore has `ca_relevant = Yes`, and the three component flags below say on which ground.
+
+Key columns:
 
 | Column | Description |
 |---|---|
@@ -45,8 +47,8 @@ Each row is a single toxicity test result. Key columns:
 | `ca_resident` | `Yes` if the species has an established California population |
 | `ca_native` | `Yes` if the species is native to California |
 | `ca_native_genus` | `Yes` if the genus is native to California |
-| `ca_relevant` | `Yes` if the species is considered relevant to California conditions (residents + widely used non-native test species) |
-| `note` | Flags such as `Invasive` |
+| `ca_relevant` | Always `Yes` in this file. A species is California relevant if it is **native**, if its **genus is native**, or if it is a **known resident** (established invaders and naturalised species included) |
+| `note` | Free text. A note **beginning** `Invasive` marks an invasive species; a note containing `DERIVED VALUE` marks a NOEC derived as LC50/10 rather than measured |
 
 ## Analyses
 
