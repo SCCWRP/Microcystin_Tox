@@ -161,14 +161,20 @@ not resolved here.
 ```{r}
 #| label: ssd-helper
 
-make_ssd_plot <- function(data, title) {
-  fit_dat <- data %>%
+# Collapse rows to ONE value per species (the median of its NOEC-equivalents).
+# Shared by the plots and the HC5 table below so the two cannot drift apart.
+ssd_fit_data <- function(data) {
+  data %>%
     filter(!is.na(noec_ssd)) %>%
     group_by(Species) %>%
     mutate(Conc = median(noec_ssd)) %>%
     ungroup() %>%
     group_by(Species, Conc, group, ca_relevant) %>%
     summarise(.groups = "drop")
+}
+
+make_ssd_plot <- function(data, title) {
+  fit_dat <- ssd_fit_data(data)
 
   # Empirical CDF positions (Hazen formula) for manual label layer
   label_dat <- fit_dat %>%
@@ -264,6 +270,55 @@ wrap_elements(cowplot::get_legend(p_acr)) /
   plot_layout(heights = c(1, 10, 10)) +
   plot_annotation(title = "California Relevant Species")
 ```
+
+## HC5 Estimates
+
+The HC5 is the 5th percentile of the fitted distribution: the concentration
+protective of 95% of species. It is the figure the manuscript reports, so it is
+computed here rather than outside the document. Confidence intervals are
+parametric bootstrap percentiles from `ssd_hc()`; the seed is fixed so the
+interval is reproducible between renders.
+
+Both panels use exactly the same species-collapsed data as the plots above,
+via the shared `ssd_fit_data()` helper.
+
+```{r}
+#| label: hc5-table
+
+hc5_row <- function(data, panel) {
+  fit_dat <- ssd_fit_data(data)
+  fits    <- ssd_fit_dists(fit_dat, dists = "lnorm")
+  set.seed(42)
+  h <- ssd_hc(fits, proportion = 0.05, ci = TRUE, nboot = 1000)
+  tibble(
+    Panel          = panel,
+    Species        = nrow(fit_dat),
+    Families       = dplyr::n_distinct(fit_dat$group),
+    `HC5 (ug/L)`   = h$est,
+    `Lower 95% CI` = h$lcl,
+    `Upper 95% CI` = h$ucl
+  )
+}
+
+hc5_tbl <- bind_rows(
+  hc5_row(tox_dat_tidy_chronic %>% filter(ca_relevant == "Yes"),
+          "A. Chronic Only"),
+  hc5_row(tox_dat_tidy_acr %>% filter(ca_relevant == "Yes"),
+          "B. Chronic and Acute-Converted")
+)
+
+hc5_tbl %>%
+  mutate(across(c(`HC5 (ug/L)`, `Lower 95% CI`, `Upper 95% CI`),
+                ~ signif(.x, 3))) %>%
+  knitr::kable()
+```
+
+**Panel B is the headline value.** It is the modified SSD, which admits the
+acute-converted data and so covers more families than the chronic-only fit.
+
+The intervals are wide, and deliberately shown rather than suppressed: with
+this many species the bootstrap spans more than an order of magnitude either
+side of the point estimate. See the first limitation below.
 
 ## Limitations
 
