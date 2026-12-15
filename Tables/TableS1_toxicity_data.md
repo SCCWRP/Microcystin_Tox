@@ -4,19 +4,19 @@
 
 | Species | Reference | Life stage | Endpoint | Congener | Exposure (d) | Exposure class | NOEC (ug/L) | LOEC (ug/L) | Other dose metric (ug/L) | Concentrations tested | EPA taxonomic category | CA resident | CA native species | CA native genus | NOEC derived as LC50/10 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| African clawed frog (Xenopus laevis) | Dvorakova et al. 2002, Environmental Toxicology, 17 | Embryonic | Development | Microcystin-LR | 4 | acute | 10 | 25 |  |  | Chordata | Yes | No | No | No |
+| African clawed frog (Xenopus laevis) | Dvorakova et al. 2002, Environmental Toxicology, 17 | Embryonic | Growth | Microcystin-LR | 4 | acute | 10 | 25 |  |  | Chordata | Yes | No | No | No |
 | African clawed frog (Xenopus laevis) | Dvorakova et al. 2002, Environmental Toxicology, 17 | Embryonic | Mortality | Microcystin-LR | 4 | acute | 250 | 500 |  |  | Chordata | Yes | No | No | No |
 | African clawed frog (Xenopus laevis) | Dvorakova et al. 2002, Environmental Toxicology, 17 | Embryonic | Growth | Microcystin-LR | 4 | acute | 500 |  |  |  | Chordata | Yes | No | No | No |
-| African clawed frog (Xenopus laevis) | Fischer and Dietrich, 2000, Aquatic Toxicology, 49 | Embryonic | Growth + Development | Microcystin-LR, RR | 5 | acute | 2000 |  |  |  | Chordata | Yes | No | No | No |
+| African clawed frog (Xenopus laevis) | Fischer and Dietrich, 2000, Aquatic Toxicology, 49 | Embryonic | Growth | Microcystin-LR, RR | 5 | acute | 2000 |  |  |  | Chordata | Yes | No | No | No |
 | African clawed frog (Xenopus laevis) | Fischer and Dietrich, 2000, Aquatic Toxicology, 49 | Embryonic | Mortality | Microcystin-LR, RR | 5 | acute | 2000 |  |  |  | Chordata | Yes | No | No | No |
 | African clawed frog (Xenopus laevis) | Ondracek et al. 2015, Neuro Endocrinology Letters 36 (Suppl 1) | Embryonic | Growth | Microcystin-LR | 4 | acute |  | 500 |  | 1 | Chordata | Yes | No | No | No |
 | African clawed frog (Xenopus laevis) | Ondracek et al. 2015, Neuro Endocrinology Letters 36 (Suppl 1) | Embryonic | Mortality | Microcystin-LR | 4 | acute | 500 |  |  | 1 | Chordata | Yes | No | No | No |
-| African clawed frog (Xenopus laevis) | Ondracek et al. 2015, Neuro Endocrinology Letters 36 (Suppl 1) | Embryonic | Development | Microcystin-LR | 4 | acute | 500 |  |  | 1 | Chordata | Yes | No | No | No |
+| African clawed frog (Xenopus laevis) | Ondracek et al. 2015, Neuro Endocrinology Letters 36 (Suppl 1) | Embryonic | Growth | Microcystin-LR | 4 | acute | 500 |  |  | 1 | Chordata | Yes | No | No | No |
 | Burrowing mayfly (Hexagenia spp.) | Shahmohamadloo et al. 2020, Ecotoxicology and Environmental Safety 188 | Nymph | Mortality | Total microcystins (40% MC-LR, 60% [D-Asp3]MC-LR), cell-bound | 21 | chronic | 100 |  |  | 5 | Insect | No | No | Yes | No |
 | Burrowing mayfly (Hexagenia spp.) | Shahmohamadloo et al. 2020, Ecotoxicology and Environmental Safety 188 | Nymph | Growth | Total microcystins (40% MC-LR, 60% [D-Asp3]MC-LR), cell-bound | 21 | chronic | 100 |  |  | 5 | Insect | No | No | Yes | No |
 | Burrowing mayfly (Hexagenia spp.) | Smith et al. 2008, Environmental Toxicology 23 | Newly hatched nymph | Mortality | Microcystin-LR | 3 | acute | 10 | 100 | LC50 = 1100 | 6 | Insect | No | No | Yes | No |
 | Burrowing mayfly (Hexagenia spp.) | Smith et al. 2008, Environmental Toxicology 23 | Newly hatched nymph | Mortality | Microcystin-LR | 4 | acute | 10 | 100 | LC50 = 49 | 6 | Insect | No | No | Yes | No |
-| Burrowing mayfly (Hexagenia spp.) | Smith et al. 2008, Environmental Toxicology 23 | Egg | Development | Microcystin-LR | 16 | acute | 10 | 100 |  | 3 | Insect | No | No | Yes | No |
+| Burrowing mayfly (Hexagenia spp.) | Smith et al. 2008, Environmental Toxicology 23 | Egg | Growth | Microcystin-LR | 16 | acute | 10 | 100 |  | 3 | Insect | No | No | Yes | No |
 | Burrowing mayfly (Hexagenia spp.) | Smith et al. 2008, Environmental Toxicology 23 | Pre-emergence nymph | Mortality | Microcystin-LR | 7 | acute | 10000 |  |  | 5 | Insect | No | No | Yes | No |
 | Midges (Chironomus riparius) | Stankovich et al. 2022, Aquatic Toxicology | Larval | Mortality | Microcystin-LR | 2 | acute | 1 | 5 |  | 3 | Insect | Yes | No | Yes | No |
 | Yellow fever mosquito (Aedes aegypti) | Kiviranta et al. 1992, Toxicon 30 | Larva | Mortality | [Dha7]MC-RR (purified, from Microcystis aeruginosa strain 205) | 1 | acute | 2200 |  | LC50 = 22000 |  | Insect | Yes | No | Yes | Yes |
@@ -45,7 +45,7 @@
 | Great pond snail (Lymnaea stagnalis) | Gerard et al. 2005, Environmental Toxicology 20 | Adult (sexually mature) | Reproduction | Microcystin-LR | 42 | chronic |  | 33 |  | 1 | Rotifera, Annelida, Mollusca | No | Yes | Yes | No |
 | Great pond snail (Lymnaea stagnalis) | Lance et al. 2011, Ecotoxicology 20 | Adult | Reproduction | Microcystin-LR | 35 | chronic |  | 33 |  | 1 | Rotifera, Annelida, Mollusca | No | Yes | Yes | No |
 | Great pond snail (Lymnaea stagnalis) | Lance et al. 2011, Ecotoxicology 20 | Neonate (to 15 d) | Mortality | Microcystin-LR | 15 | acute |  | 33 |  | 1 | Rotifera, Annelida, Mollusca | No | Yes | Yes | No |
-| Great pond snail (Lymnaea stagnalis) | Lance et al. 2011, Ecotoxicology 20 | Egg mass | Development | Microcystin-LR | 14 | acute |  | 33 |  | 1 | Rotifera, Annelida, Mollusca | No | Yes | Yes | No |
+| Great pond snail (Lymnaea stagnalis) | Lance et al. 2011, Ecotoxicology 20 | Egg mass | Growth | Microcystin-LR | 14 | acute |  | 33 |  | 1 | Rotifera, Annelida, Mollusca | No | Yes | Yes | No |
 | Mud snail (Potamopyrgus antipodarum) | Gerard and Poullain 2005, Environmental Pollution, 138 | Juvenile | Growth | Microcystin-LR | 35 | chronic | 33 |  |  |  | Rotifera, Annelida, Mollusca | Yes | No | No | No |
 | Mud snail (Potamopyrgus antipodarum) | Gerard and Poullain 2005, Environmental Pollution, 138 | Adult | Growth | Microcystin-LR | 35 | chronic | 33 |  |  |  | Rotifera, Annelida, Mollusca | Yes | No | No | No |
 | Mud snail (Potamopyrgus antipodarum) | Gerard and Poullain 2005, Environmental Pollution, 138 | Juvenile | Mortality | Microcystin-LR | 35 | chronic |  | 33 |  |  | Rotifera, Annelida, Mollusca | Yes | No | No | No |
@@ -55,14 +55,14 @@
 | Rotifer (Brachionus calyciflorus) | Huang et al. 2012, Annales de Limnologie 48 | Neonate to adult | Growth | Microcystin-LR | 3 | acute | 200 |  |  | 8 | Rotifera, Annelida, Mollusca | Yes | Yes | Yes | No |
 | Brown trout (Salmo trutta) | Bury et al. 1995, Journal of Fish Biology, 46 | Larval | Growth | Microcystins | 63 | chronic |  | 41 |  |  | Salmonid | Yes | No | Yes | No |
 | Brown trout (Salmo trutta) | Bury et al. 1995, Journal of Fish Biology, 46 | Larval | Growth | Microcystin-LR | 63 | chronic |  | 43 |  |  | Salmonid | Yes | No | Yes | No |
-| Rainbow trout (Oncorhynchus mykiss) | Oberemm et al. 1999, Environmental Toxicology, 14 | Embryonic/Juvenile | Development | Microcystin-RR | 32 | chronic |  | 0.5 |  |  | Salmonid | Yes | Yes | Yes | No |
-| Rainbow trout (Oncorhynchus mykiss) | Oberemm et al. 1999, Environmental Toxicology, 14 | Embryonic/Juvenile | Development | Microcystin-YR | 32 | chronic | 0.5 | 5 |  |  | Salmonid | Yes | Yes | Yes | No |
-| Rainbow trout (Oncorhynchus mykiss) | Oberemm et al. 1999, Environmental Toxicology, 14 | Embryonic/Juvenile | Development | Microcystin-LR | 32 | chronic | 5 | 50 |  |  | Salmonid | Yes | Yes | Yes | No |
+| Rainbow trout (Oncorhynchus mykiss) | Oberemm et al. 1999, Environmental Toxicology, 14 | Embryonic/Juvenile | Growth | Microcystin-RR | 32 | chronic |  | 0.5 |  |  | Salmonid | Yes | Yes | Yes | No |
+| Rainbow trout (Oncorhynchus mykiss) | Oberemm et al. 1999, Environmental Toxicology, 14 | Embryonic/Juvenile | Growth | Microcystin-YR | 32 | chronic | 0.5 | 5 |  |  | Salmonid | Yes | Yes | Yes | No |
+| Rainbow trout (Oncorhynchus mykiss) | Oberemm et al. 1999, Environmental Toxicology, 14 | Embryonic/Juvenile | Growth | Microcystin-LR | 32 | chronic | 5 | 50 |  |  | Salmonid | Yes | Yes | Yes | No |
 | Rainbow trout (Oncorhynchus mykiss) | Tencalla et al. 1994, Toxicon, 35 | Adult | Mortality | Microcystin-LR | 4 | acute | 73 |  |  |  | Salmonid | Yes | Yes | Yes | No |
 | Common carp (Cyprinus carpio) | Palikova et al. 2003, Acta Veterinaria Brno 72(3) | Embryonic | Mortality | Microcystins | 8 | acute | 0.5 | 5 |  | 4 | Second Fish Family | Yes | No | No | No |
-| Common carp (Cyprinus carpio) | Palikova et al. 2003, Acta Veterinaria Brno 72(3) | Embryonic | Development | Microcystins | 8 | acute | 5 | 50 |  | 4 | Second Fish Family | Yes | No | No | No |
+| Common carp (Cyprinus carpio) | Palikova et al. 2003, Acta Veterinaria Brno 72(3) | Embryonic | Growth | Microcystins | 8 | acute | 5 | 50 |  | 4 | Second Fish Family | Yes | No | No | No |
 | Common carp (Cyprinus carpio) | Palikova et al. 2003, Acta Veterinaria Brno 72(3) | Embryonic | Growth | Microcystins | 8 | acute | 5 | 50 |  | 4 | Second Fish Family | Yes | No | No | No |
 | Common carp (Cyprinus carpio) | Palikova et al. 2003, Acta Veterinaria Brno 72(3) | Embryonic | Mortality | Microcystins | 30 | chronic | 0.5 | 5 |  | 3 | Second Fish Family | Yes | No | No | No |
-| Common carp (Cyprinus carpio) | Palikova et al. 2003, Acta Veterinaria Brno 72(3) | Embryonic | Development | Microcystins | 30 | chronic | 0.5 | 5 |  | 3 | Second Fish Family | Yes | No | No | No |
+| Common carp (Cyprinus carpio) | Palikova et al. 2003, Acta Veterinaria Brno 72(3) | Embryonic | Growth | Microcystins | 30 | chronic | 0.5 | 5 |  | 3 | Second Fish Family | Yes | No | No | No |
 | Common carp (Cyprinus carpio) | Palikova et al. 2003, Acta Veterinaria Brno 72(3) | Embryonic | Growth | Microcystins | 30 | chronic | 5 |  |  | 3 | Second Fish Family | Yes | No | No | No |
 | Nile tilapia (Oreochromis niloticus) | Abdel-Latif and Khashaba 2017, Veterinary World, 10 | Adult | Mortality | Microcystin-LR | 21 | acute | 500 |  |  |  | Second Fish Family | Yes | No | No | No |

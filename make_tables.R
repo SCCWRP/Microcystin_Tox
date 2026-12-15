@@ -51,6 +51,19 @@ EP_COLLAPSE <- c(Mortality = "mortality", Growth = "growth",
                  Reproduction = "reproduction")
 EP_DISPLAY_ORDER <- c("mortality", "growth", "reproduction")
 
+# Table S1 reports the SAME collapsed classes as Table 3 - one map, so the two
+# tables cannot disagree about what an endpoint is - but as standalone cell
+# labels rather than items in a count list, hence capitalised. "Development"
+# and "Growth + Development" both display as "Growth".
+collapse_endpoint_label <- function(ep) {
+  lab <- EP_COLLAPSE[trimws(ep)]
+  if (anyNA(lab))
+    stop("Unrecognised endpoint label(s) for Table S1: ",
+         paste(sQuote(unique(trimws(ep)[is.na(lab)])), collapse = ", "),
+         ". Add them to EP_COLLAPSE.", call. = FALSE)
+  unname(paste0(toupper(substring(lab, 1, 1)), substring(lab, 2)))
+}
+
 DASH <- "—"
 
 stopifnot(file.exists(DATA_IN), file.exists(ACR_QMD))
@@ -123,7 +136,7 @@ make_table_s1 <- function() {
     `Species`                  = blank(d$Species),
     `Reference`                = blank(d$reference),
     `Life stage`               = blank(d$life_stage),
-    `Endpoint`                 = blank(d$endpoint),
+    `Endpoint`                 = collapse_endpoint_label(blank(d$endpoint)),
     `Congener`                 = blank(d$congener),
     `Exposure (d)`             = blank(d$exp_days),
     `Exposure class`           = blank(d$chronic_acute),
