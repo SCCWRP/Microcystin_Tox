@@ -132,6 +132,9 @@ make_table_s1 <- function() {
     `Other dose metric (ug/L)` = blank(d$other_dose_ug_l),
     `Concentrations tested`    = blank(d$doses),
     `EPA taxonomic category`   = blank(d$group),
+    `CA resident`              = blank(d$ca_resident),
+    `CA native species`        = blank(d$ca_native),
+    `CA native genus`          = blank(d$ca_native_genus),
     `California relevant`      = blank(d$ca_relevant),
     `NOEC derived as LC50/10`  = ifelse(derived, "Yes", "No"),
     check.names = FALSE)
