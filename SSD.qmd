@@ -81,7 +81,7 @@ library(cowplot)
 zissou1_extended <- c(
   "Salmonid"                     = "#1c1c84",
   "Second Fish Family"           = "#3B9AB2",
-  "Chordata"                     = "#78B7C5",
+  "Chordata"                     = "#2D9966",
   "Planktonic Crustacean"        = "#EBCC2A",
   "Benthic Crustacean"           = "#E1AF00",
   "Insect"                       = "#e86e0b",
@@ -194,7 +194,7 @@ make_ssd_plot <- function(data, title) {
     ssd_pred <- predict(ssd_fits, ci = TRUE)
     ssd_plot(fit_dat, ssd_pred,
       label = NULL, color = "group",
-      xlab = "Concentration (µg/L)", ribbon = TRUE, hc = NULL
+      xlab = "Concentration (µg/L)", ribbon = TRUE, hc = NULL, point_size = 6
     )
   }, error = function(e) {
     fit_m     <- fitdistrplus::fitdist(fit_dat$Conc, "lnorm")
@@ -206,21 +206,23 @@ make_ssd_plot <- function(data, title) {
     ggplot() +
       geom_line(data = curve_dat, aes(x = x, y = y), linewidth = 0.8) +
       geom_point(data = label_dat, aes(x = Conc, y = Prob, color = group),
-                 size = 3) +
+                 size = 6) +
       scale_x_log10() +
       labs(x = "Concentration (µg/L)", y = "Proportion of Species Affected")
   })
 
   plot_obj +
-    ggrepel::geom_text_repel(
+    geom_point(
+      data  = label_dat,
+      aes(x = Conc, y = Prob),
+      shape = 21, fill = NA, color = "black", size = 6, stroke = 0.5
+    ) +
+    geom_text(
       data              = label_dat,
       aes(x = label_x, y = Prob, label = sci_label, fontface = fontface),
       color             = "black",
-      size              = 4,
-      direction         = "y",
-      hjust             = 0,
-      max.overlaps      = Inf,
-      segment.color     = NA
+      size              = 5,
+      hjust             = 0
     ) +
     expand_limits(x = 100000) +
     scale_color_manual(values = zissou1_extended) +
@@ -264,11 +266,15 @@ p_acr <- make_ssd_plot(
   "B. Chronic and Acute-Converted"
 )
 
-wrap_elements(cowplot::get_legend(p_acr)) /
+p_combined <- wrap_elements(cowplot::get_legend(p_acr)) /
   (p_chronic + theme(legend.position = "none")) /
   (p_acr + theme(legend.position = "none")) +
   plot_layout(heights = c(1, 10, 10)) +
   plot_annotation(title = "California Relevant Species")
+
+ggsave("SSD_figure.tiff", plot = p_combined, width = 12, height = 18, units = "in", dpi = 300, compression = "lzw")
+
+p_combined
 ```
 
 ## HC5 Estimates
