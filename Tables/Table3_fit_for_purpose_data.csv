@@ -14,6 +14,7 @@
 "Benthic Crustacean","none","0","—","—","—","—"
 "Insect","Burrowing mayfly (Hexagenia spp.)","2","mortality (3)","mortality (1), growth (2)","mortality (2)","growth (1)"
 "","Midges (C. riparius)","1","mortality (1)","—","—","—"
+"","Yellow fever mosquito (A. aegypti)*","1","mortality (2)","—","mortality (2)","—"
 "Rotifera, Annelida, Mollusca","Great pond snail (L. stagnalis)","2","—","mortality (2), growth (2), reproduction (2)","—","—"
 "","Mud snail (P. antipodarum)*","1","—","mortality (2), growth (2), reproduction (2)","—","—"
 "","Rotifer (B. calyciflorus)","1","—","growth (1)","—","—"

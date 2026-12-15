@@ -725,7 +725,7 @@ data, and an ACR requires both.
 
 ```{r summary-table}
 #| echo: false
-invasive <- unique(df$binomial[trimws(df$note) == "Invasive"])
+invasive <- unique(df$binomial[grepl("^Invasive", trimws(df$note))])
 
 acute_sp <- aggregate(AV ~ binomial + genus + group, data = acute_usable,
                       FUN = geomean)

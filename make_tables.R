@@ -160,7 +160,7 @@ make_table_3 <- function(env) {
   au <- get("acute_usable",   envir = env)   # Mortality + reported LC50/EC50
   cu <- get("chronic_usable", envir = env)   # NOEC and LOEC both present
 
-  invasive <- unique(ca$Species[trimws(ca$note) == "Invasive"])
+  invasive <- unique(ca$Species[grepl("^Invasive", trimws(ca$note))])
 
   rows <- list()
   for (fam in EPA_FAMILIES) {

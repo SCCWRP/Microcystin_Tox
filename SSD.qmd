@@ -129,7 +129,7 @@ tox_dat_base <- tox_dat %>%
     is.na(noec_ug_l) & !is.na(loec_ug_l) ~ loec_ug_l/2
   )) %>%
   filter(endpoint %in% SSD_KEEP_ENDPOINTS) %>%
-  mutate(Species = if_else(note == "Invasive", paste0(Species, "*"), Species))
+  mutate(Species = if_else(grepl("^Invasive", trimws(note)), paste0(Species, "*"), Species))
 
 # Chronic only — no acute data included
 tox_dat_tidy_chronic <- tox_dat_base %>%

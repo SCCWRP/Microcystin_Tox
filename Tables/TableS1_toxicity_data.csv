@@ -17,6 +17,8 @@
 "Burrowing mayfly (Hexagenia spp.)","Smith et al. 2008, Environmental Toxicology 23","Egg","Development","Microcystin-LR","16","chronic","10","100","","3","Insect","No","No","Yes","Yes","No"
 "Burrowing mayfly (Hexagenia spp.)","Smith et al. 2008, Environmental Toxicology 23","Pre-emergence nymph","Mortality","Microcystin-LR","7","acute","10000","","","5","Insect","No","No","Yes","Yes","No"
 "Midges (Chironomus riparius)","Stankovich et al. 2022, Aquatic Toxicology","Larval","Mortality","Microcystin-LR","2","acute","1","5","","3","Insect","Yes","No","Yes","Yes","No"
+"Yellow fever mosquito (Aedes aegypti)","Kiviranta et al. 1992, Toxicon 30","Larva","Mortality","[Dha7]MC-RR (purified, from Microcystis aeruginosa strain 205)","1","acute","2200","","LC50 = 22000","","Insect","Yes","No","Yes","Yes","Yes"
+"Yellow fever mosquito (Aedes aegypti)","Kiviranta et al. 1992, Toxicon 30","Larva","Mortality","[Dha7]MC-RR (purified, from Microcystis aeruginosa strain 205)","2","acute","1490","","LC50 = 14900","","Insect","Yes","No","Yes","Yes","Yes"
 "Freshwater planarian (Dugesia japonica)","Jin et al. 2024, Integrative Zoology","Adult","Mortality","Microcystin-LR","4","acute","2400","2600","LC50 = 3557","19","Other Phylum","No","No","Yes","Yes","No"
 "Freshwater planarian (Dugesia japonica)","Jin et al. 2024, Integrative Zoology","Adult","Growth","Microcystin-LR","14","acute","","1800","","1","Other Phylum","No","No","Yes","Yes","No"
 "Brine shrimp (Artemia salina)","Delaney and Wilkins, 1995, Toxicon, 33","Larval","Mortality","Microcystin-LR","1","acute","2000","10000","","","Planktonic Crustacean","No","No","Yes","Yes","No"
