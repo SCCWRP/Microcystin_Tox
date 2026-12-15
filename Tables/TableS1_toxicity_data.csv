@@ -22,7 +22,7 @@
 "Daphnia (Ceriodaphnia dubia)","Shahmohamadloo et al. 2020, Ecotoxicology and Environmental Safety 188","Neonate","Mortality","Microcystins","7","acute","1.5","2.5","LC50 = 5.53","","Planktonic Crustacean","Yes","No","Yes","No"
 "Daphnia (Ceriodaphnia dubia)","Shahmohamadloo et al. 2020, Ecotoxicology and Environmental Safety 188","Adult","Reproduction","Microcystins","7","acute","0.5","1","EC50 = 4.39","","Planktonic Crustacean","Yes","No","Yes","No"
 "Daphnia (Daphnia hyalina)","DeMott et al. 1991, Limnology and Oceanography, 36","Adult","Mortality","Microcystin-LR","2","acute","1160","","LC50 = 11600","","Planktonic Crustacean","No","No","Yes","Yes"
-"Daphnia (Daphnia magna)","Freitas et al. 2014, Harmful Algae, 31","Neonate","Mortality","Microcystin-LR","2","acute","1202","2404","","","Planktonic Crustacean","No","No","Yes","No"
+"Daphnia (Daphnia magna)","Freitas et al. 2014, Harmful Algae, 31","Neonate","Mortality","Microcystin-LR","2","acute","1202","2404","LC50 = 1463.3","8","Planktonic Crustacean","No","No","Yes","No"
 "Daphnia (Daphnia magna)","Shahmohamadloo et al. 2020, Ecotoxicology and Environmental Safety 188","Neonate","Growth","Microcystins","21","chronic","","2.5","","","Planktonic Crustacean","No","No","Yes","No"
 "Daphnia (Daphnia magna)","Shahmohamadloo et al. 2020, Ecotoxicology and Environmental Safety 188","Neonate","Mortality","Microcystins","21","chronic","5","10","LC50 = 85.72","","Planktonic Crustacean","No","No","Yes","No"
 "Daphnia (Daphnia magna)","Shahmohamadloo et al. 2020, Ecotoxicology and Environmental Safety 188","Neonate","Reproduction","Microcystins","21","chronic","","2.5","EC50 = 45.85","","Planktonic Crustacean","No","No","Yes","No"

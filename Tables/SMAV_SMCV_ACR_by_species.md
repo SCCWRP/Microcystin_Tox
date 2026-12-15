@@ -10,7 +10,7 @@
 | Planktonic Crustacean | Bosmina longirostris | 26.300 | — | — | Yes |
 | Planktonic Crustacean | Ceriodaphnia dubia | 5.530 | — | — | Yes |
 | Planktonic Crustacean | Daphnia hyalina | 11600.000 | — | — |  |
-| Planktonic Crustacean | Daphnia magna | 13460.000 | 44.54 | 302.200 |  |
+| Planktonic Crustacean | Daphnia magna | 4438.000 | 44.54 | 99.630 |  |
 | Planktonic Crustacean | Daphnia pulex | 9600.000 | — | — |  |
 | Planktonic Crustacean | Daphnia pulicaria | 21400.000 | — | — |  |
 | Planktonic Crustacean | Moina macrocopa | 1.732 | — | — | Yes |
