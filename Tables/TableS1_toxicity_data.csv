@@ -31,7 +31,7 @@
 "Daphnia (Daphnia magna)","Wan et al. 2021, Ecotox. and Environ. Safety 220","Neonate","Reproduction","Microcystin-LR","21","chronic","50","250","","4","Planktonic Crustacean","No","No","Yes","No"
 "Daphnia (Daphnia pulex)","DeMott et al. 1991, Limnology and Oceanography, 36","Adult","Mortality","Microcystin-LR","2","acute","960","","LC50 = 9600","","Planktonic Crustacean","Yes","Yes","Yes","Yes"
 "Daphnia (Daphnia pulicaria)","DeMott et al. 1991, Limnology and Oceanography, 36","Adult","Mortality","Microcystin-LR","2","acute","2140","","LC50 = 21400","","Planktonic Crustacean","Yes","Yes","Yes","Yes"
-"Water flea (Bosmina longirostris)","Lamb et al. 2019, PLoS ONE 14","Adult","Mortality","Microcystin-LR","1","acute","5","50","","","Planktonic Crustacean","Yes","No","Yes","No"
+"Water flea (Bosmina longirostris)","Lamb et al. 2019, PLoS ONE 14","Adult","Mortality","Microcystin-LR","2","acute","0.5","5","LC50 = 26.3","7","Planktonic Crustacean","Yes","No","Yes","No"
 "Water flea (Moina macrocopa)","Nandini et al. 2021, Ecohydrology & Hydrobiology 21","Neonate","Mortality","Microcystins","1","acute","0.156","","LC50 = 1.56","","Planktonic Crustacean","No","No","Yes","Yes"
 "Water flea (Moina macrocopa)","Nandini et al. 2021, Ecohydrology & Hydrobiology 21","Neonate","Mortality","Microcystins","1","acute","0.13","","LC50 = 1.3","","Planktonic Crustacean","No","No","Yes","Yes"
 "Water flea (Moina macrocopa)","Nandini et al. 2021, Ecohydrology & Hydrobiology 21","Neonate","Mortality","Microcystins","1","acute","0.256","","LC50 = 2.56","","Planktonic Crustacean","No","No","Yes","Yes"
