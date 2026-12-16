@@ -26,7 +26,7 @@
 | Brine shrimp (Artemia salina) | Delaney and Wilkins, 1995, Toxicon, 33 | Larval | Mortality | Microcystin-LR | 1 | acute | 2000 | 10000 |  |  | Planktonic Crustacean | No | No | Yes | No |
 | Daphnia (Ceriodaphnia dubia) | Shahmohamadloo et al. 2020, Ecotoxicology and Environmental Safety 188 | Neonate | Mortality | Microcystins | 7 | acute | 1.5 | 2.5 | LC50 = 5.53 | 7 | Planktonic Crustacean | Yes | No | Yes | No |
 | Daphnia (Ceriodaphnia dubia) | Shahmohamadloo et al. 2020, Ecotoxicology and Environmental Safety 188 | Adult | Reproduction | Microcystins | 7 | acute | 0.5 | 1 | EC50 = 4.39 | 7 | Planktonic Crustacean | Yes | No | Yes | No |
-| Daphnia (Daphnia hyalina) | DeMott et al. 1991, Limnology and Oceanography, 36 | Adult | Mortality | Microcystin-LR | 2 | acute | 1160 |  | LC50 = 11600 |  | Planktonic Crustacean | No | No | Yes | Yes |
+| Daphnia (Daphnia hyalina) | DeMott et al. 1991, Limnology and Oceanography, 36 | Adult | Mortality | Microcystin-LR | 2 | acute | 1160 |  | LC50 = 11600 | 5 | Planktonic Crustacean | No | No | Yes | Yes |
 | Daphnia (Daphnia magna) | Freitas et al. 2014, Harmful Algae, 31 | Neonate | Mortality | Microcystin-LR | 2 | acute | 1202 | 2404 | LC50 = 1463.3 | 8 | Planktonic Crustacean | No | No | Yes | No |
 | Daphnia (Daphnia magna) | Shahmohamadloo et al. 2020, Ecotoxicology and Environmental Safety 188 | Neonate | Growth | Microcystins | 21 | chronic |  | 2.5 |  | 7 | Planktonic Crustacean | No | No | Yes | No |
 | Daphnia (Daphnia magna) | Shahmohamadloo et al. 2020, Ecotoxicology and Environmental Safety 188 | Neonate | Mortality | Microcystins | 21 | chronic | 5 | 10 | LC50 = 85.72 | 7 | Planktonic Crustacean | No | No | Yes | No |
@@ -34,8 +34,8 @@
 | Daphnia (Daphnia magna) | Wan et al. 2021, Ecotox. and Environ. Safety 220 | Neonate | Mortality | Microcystin-LR | 2 | acute | 6250 | 10000 | EC50 = 13460 | 9 | Planktonic Crustacean | No | No | Yes | No |
 | Daphnia (Daphnia magna) | Wan et al. 2021, Ecotox. and Environ. Safety 220 | Neonate | Growth | Microcystin-LR | 21 | chronic | 50 | 250 |  | 4 | Planktonic Crustacean | No | No | Yes | No |
 | Daphnia (Daphnia magna) | Wan et al. 2021, Ecotox. and Environ. Safety 220 | Neonate | Reproduction | Microcystin-LR | 21 | chronic | 50 | 250 |  | 4 | Planktonic Crustacean | No | No | Yes | No |
-| Daphnia (Daphnia pulex) | DeMott et al. 1991, Limnology and Oceanography, 36 | Adult | Mortality | Microcystin-LR | 2 | acute | 960 |  | LC50 = 9600 |  | Planktonic Crustacean | Yes | Yes | Yes | Yes |
-| Daphnia (Daphnia pulicaria) | DeMott et al. 1991, Limnology and Oceanography, 36 | Adult | Mortality | Microcystin-LR | 2 | acute | 2140 |  | LC50 = 21400 |  | Planktonic Crustacean | Yes | Yes | Yes | Yes |
+| Daphnia (Daphnia pulex) | DeMott et al. 1991, Limnology and Oceanography, 36 | Adult | Mortality | Microcystin-LR | 2 | acute | 960 |  | LC50 = 9600 | 5 | Planktonic Crustacean | Yes | Yes | Yes | Yes |
+| Daphnia (Daphnia pulicaria) | DeMott et al. 1991, Limnology and Oceanography, 36 | Adult | Mortality | Microcystin-LR | 2 | acute | 2140 |  | LC50 = 21400 | 5 | Planktonic Crustacean | Yes | Yes | Yes | Yes |
 | Water flea (Bosmina longirostris) | Lamb et al. 2019, PLoS ONE 14 | Adult | Mortality | Microcystin-LR | 2 | acute | 0.5 | 5 | LC50 = 26.3 | 7 | Planktonic Crustacean | Yes | No | Yes | No |
 | Water flea (Moina macrocopa) | Nandini et al. 2021, Ecohydrology & Hydrobiology 21 | Neonate | Mortality | Microcystins | 1 | acute | 0.156 |  | LC50 = 1.56 | 5 | Planktonic Crustacean | No | No | Yes | Yes |
 | Water flea (Moina macrocopa) | Nandini et al. 2021, Ecohydrology & Hydrobiology 21 | Neonate | Mortality | Microcystins | 1 | acute | 0.13 |  | LC50 = 1.3 | 5 | Planktonic Crustacean | No | No | Yes | Yes |
