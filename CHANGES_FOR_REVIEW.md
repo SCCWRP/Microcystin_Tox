@@ -19,11 +19,11 @@ this document is to let you check the judgement calls, not just the arithmetic.
 | CA-relevant species / studies | 11 / 17 | 20 / 23 |
 | CA-relevant acute / chronic rows | 20 / 16 | 37 / 25 |
 | SSD species / families | 11 / 7 of 8 | 20 / 7 of 8 |
-| **HC5** | **0.0810 µg/L** | **0.0717 µg/L** |
+| **HC5** | **0.0810 µg/L** | **0.0714 µg/L** |
 | FAV / FACR / FCV | not derivable (2 genera) | **not derived — 5 of 8 families missing** |
 
 `ToxSummary.csv` now holds **California-relevant rows ONLY** (62 of them), so the
-"ToxSummary rows" and "CA-relevant rows" lines are now the same number. The 76 rows
+"ToxSummary rows" and "CA-relevant rows" lines are now the same number. The 74 rows
 that were screened out live in `ToxSummary_removed_rows.csv`.
 
 The HC5 moved down overall, i.e. more protective. It did not move smoothly:
@@ -33,12 +33,13 @@ The HC5 moved down overall, i.e. more protective. It did not move smoothly:
 (*Hexagenia* chronic row recovered from the workbook) -> 0.1310 (*Hexagenia* 21-d row
 split; three non-apical Salmonid rows removed; *Xenopus laevis* added) -> 0.0859
 (**Lamb 2019 corrected** - the single largest move of the later rounds) -> 0.0873
-(*Cyprinus carpio*, Palikova 2003) -> **0.0717** (acute/chronic set by the published
-duration rule: chronic at 21 d, or 28 d for fish and mollusks).
+(*Cyprinus carpio*, Palikova 2003) -> 0.0717 (acute/chronic set by the published
+duration rule: chronic at 21 d, or 28 d for fish and mollusks) -> 0.0711 (Freitas NOEC/LOEC removed) -> **0.0714** (Jin 2024 moved onto its SI Table S2).
 
 The ACR route changed character rather than value. It previously failed for
-want of genera; there are now five (*Moina* 1.73, *Ceriodaphnia* 5.53,
-*Hexagenia* 232, *Dugesia* 3557, *Daphnia* 14036 µg/L), but it still fails
+want of genera; there are now eight (*Moina* 1.73, *Ceriodaphnia* 5.53,
+*Bosmina* 26.3, *Hexagenia* 232, *Dugesia* 3557, *Artemia* 3800, *Daphnia* 10141,
+*Aedes* 18110 µg/L), but it still fails
 because **only three of the eight EPA families have an acceptable Acute Value**
 and no fish family contributes an ACR. `ACR.qmd` now refuses to compute FAV,
 FACR or FCV at all in that situation, citing Sections III.B.1, III.B.2 and
@@ -171,9 +172,94 @@ and FCV remain suppressed.
 
 12. **Artemia salina LC50 restored, and two removed-rows defects fixed** — 2026-12-16.
     - The *A. salina* row (Delaney & Wilkins 1995) had `other_dose_ug_l` empty while the screening workbook held an LC50 of 3800 µg/L. Verified against the paper ("24 hr LD50 values of 3.8 µg ml⁻¹ for MC-LR"; an immersion bioassay, so it functions as an LC50) and added. Same class of omission as the *C. dubia* and *D. magna* LC50s restored on 2026-12-14.
-    - **Effect:** the SSD is untouched — HC5 stays 0.0717 µg/L (CI 0.0639–3.14) and the chronic-only panel stays 0.332, because the SSD reads `noec_ug_l`, which already held 2000. On the acute side *Artemia* gains an SMAV of 3800, the SMAV table goes 12 → 13 species, usable acute rows 15 → 16, and the FAV ranking goes 7 → 8 genera, which shifts P = R/(N+1) for every genus. **The four lowest GMAVs do not change** (*Moina* 1.73, *Ceriodaphnia* 5.53, *Bosmina* 26.3, *Hexagenia* 232.2), so the FAV extrapolation would start from the same four values. Family coverage stays 3 of 8 taxonomic categories, so there is still no FAV, FACR or FCV.
+    - **Effect:** the SSD is untouched — HC5 stays 0.0717 µg/L (CI 0.0119–0.605; the 0.0639–3.14 interval quoted here earlier was the chronic-only panel's, not the headline panel's) and the chronic-only panel stays 0.332, because the SSD reads `noec_ug_l`, which already held 2000. On the acute side *Artemia* gains an SMAV of 3800, the SMAV table goes 12 → 13 species, usable acute rows 15 → 16, and the FAV ranking goes 7 → 8 genera, which shifts P = R/(N+1) for every genus. **The four lowest GMAVs do not change** (*Moina* 1.73, *Ceriodaphnia* 5.53, *Bosmina* 26.3, *Hexagenia* 232.2), so the FAV extrapolation would start from the same four values. Family coverage stays 3 of 8 taxonomic categories, so there is still no FAV, FACR or FCV.
     - `ToxSummary_removed_rows.csv`: the two byte-identical Gelinas et al. 2012 rows were merged into one, with both removal reasons preserved (removed once on 2026-12-11 as a duplicate, again on 2026-12-14 as non-apical). 75 → 74 rows.
     - `ToxSummary_removed_rows.csv`: the Best et al. 2001 row carried a literal `NA` where its paper-specific clause belonged. Restored, and its two inherited defects are now documented — the endpoint label `Development` stands over a cardiac measurement, and 5 µg/L was recorded as a LOEC when the workbook has 5 as the corresponding NOEC and 50 as the LOEC. The values are deliberately left as they were: this file records what `ToxSummary.csv` actually held, so correcting them would falsify that record.
+13. **Freitas 2014 NOEC and LOEC removed; three `doses` counts corrected** — 2026-12-16.
+    - *Freitas et al. 2014* (`10.1016/j.hal.2013.11.004`). The **LC50 is confirmed**:
+      Table 2 gives 243.47 mg extract/L for the single-exposure hepatotoxic arm
+      (*Microcystis aeruginosa* NPLJ-4, MC-LR = 80% of its hepatotoxins), MC-LR content
+      was 6010 µg/g, and 243.47 × 6.010 = **1463.3 µg MC-LR/L** — the recorded value,
+      which the paper also states directly. It is the single-toxin arm, not the
+      hepatotoxin/neurotoxin mixture (1286.9 µg/L) and not the *Anabaena* neurotoxic arm.
+    - **NOEC 1202 and LOEC 2404 removed on LTH's instruction**, leaving only the LC50.
+      Worth recording precisely what they were, since it differs slightly from the
+      premise: they were **not** the feeding-inhibition values (those are 31.25 and
+      62.5 mg/L, i.e. 187.8 and 375.6 µg MC-LR/L) but the 200 and 400 mg/L steps of the
+      **acute dose series** converted at 6.010. Either way they are unsupportable — the
+      paper reports NOEC and LOEC **only for feeding inhibition**, a non-mortality
+      endpoint, and states no mortality NOEC or LOEC at all. The removed NOEC also sat
+      at 82% of the LC50.
+    - **Effect:** *D. magna* keeps six other rows, so it stays in the SSD, but its
+      per-species median NOEC-equivalent falls. **HC5 0.0717 → 0.0711 µg/L**; the
+      chronic-only panel is unchanged at 0.332, and the SMAV table, Table 3 and the ACR
+      are unchanged because the SMAV uses the LC50, which is retained.
+    - **`doses` corrected in three places**, all of which had counted the control that
+      the convention excludes: Freitas **8 → 7**, Lamb **7 → 6**. (See §7 item 3.)
+
+14. **`doses` audit — now complete for 21 of 23 studies (2026-12-16).** LTH supplied the
+    remaining PDFs, so every study except two has been checked against its source. Three
+    corrections and one larger finding came out of it.
+
+    **Corrected — the control was being counted:**
+    - **Palikova 2003**, acute rows **4 → 3**. The paper divides eggs into "four groups",
+      which is three extract treatments plus a toxin-free control.
+    - **Palikova 2003**, chronic rows **3 → 2**. The 30-day arm ran only the low and
+      medium treatments — "Both groups with high concentration were finished after 8 days
+      because the mortality of embryos was very high", and Tables 3 and 4 list only
+      medium, low and control.
+    - **Huang 2012**, **8 → 7**. The series is 0, 0.001, 0.01, 0.1, 1, 10, 100, 200 µg/L —
+      eight values *including* the zero control.
+
+    **Confirmed as recorded:** Lance 2011 (1, 1, 1 — single dissolved-MC concentration of
+    33 µg/L), Ondracek 2015 (1, 1, 1), Stankovich 2022 (3 — "1, 5 and 10 µg/L"), and the
+    Smith 2008 rows carrying 3 and 5. Jin 2024's 19 is confirmed by SI Table S1 (above).
+
+    **Two studies still unverified:** the two **Smith 2008** rows carrying `doses = 6`
+    (the paper's full nymph series reads "(no MC-LR), 0.001, 0.01, 0.1, 1.0, 2.5, 5.0,
+    and 10.0 µg/mL", which is **7** non-control — but it is not yet certain that the
+    72-h and 96-h LC50 rows come from that series rather than a reduced one), and all
+    three **Wan 2021** rows (9, 4, 4). Both PDFs are now in hand; neither is resolved.
+
+    **A note on two study designs, since both could have gone wrong and did not.**
+    **Ondracek 2015** is a *mixture* study — nine groups combining paraoxon, bromadiolone
+    and MC-LR. The three dataset rows correctly use only the MC-LR-alone arm (500 µg/L,
+    96 h, FETAX, purified toxin from Enzo Life Sciences). **Stankovich 2022** likewise
+    runs a toxic *Trichormus variabilis* strain alongside other stressors; the dataset row
+    is the purified-MC-LR arm, with concentrations confirmed by HPLC-DAD and ELISA. Both
+    are admitted by Table 1, and both extend the item 4 classification — **21 of 23
+    studies now classified, still with no row in Table 1's excluded "nominal (cell
+    extracts)" category except possibly Abdel-Latif 2017.**
+
+    **Palikova's 0.5/5/50 is correct, and I had it wrong at first.** The abstract gives
+    130, 13 and 1.3 µg/L, which looks like a contradiction. It is not: those are the
+    *cumulative total microcystins*, while 50, 5 and 0.5 µg/L are the *MC-LR* content of
+    the same three treatments. The dataset uses the MC-LR basis, which is the paper's own
+    figure and the right one. The extract's MC content was measured by HPLC, so Table 1
+    admits it.
+
+15. **Palikova 2003 — three corrections after reading the source (2026-12-16).**
+    - `doses` **4 → 3** (acute) and **3 → 2** (chronic); see item 14.
+    - Chronic **Mortality** changed from NOEC 0.5 / LOEC 5 to **LOEC 0.5 with an
+      unbounded NOEC**. The abstract states that the low concentration (0.5 µg/L MC-LR)
+      "caused an increase in dead larvae only after the long-term exposure (p < 0.05)",
+      so the lowest concentration tested in the 30-day arm already produced an effect.
+      Table 4's letters for percentage of dead larvae read medium 20.43 **A,a** / low
+      11.17 **AB,b** / control 6.98 **B** — the control's small letter is missing. That
+      was verified against the raw PDF characters, so it is an omission in the published
+      table, not an extraction loss (Table 3 on the same page does letter its control).
+      The decisive detail is that low's small letter shifts from `ab` in the short-term
+      Table 2, where it shares a group with the control, to plain `b` here — meaningful
+      only if low left the control's group. The consistent reading is medium `a` / low
+      `b` / control `c`, with low differing from control at p<0.05 but not p<0.01,
+      exactly as the capitals require.
+      **Caveat: this infers a letter the journal omitted.** It was trialled before
+      adoption and **changes no number** — the SSD collapses carp's chronic rows by
+      median, which is 0.5 either way, so both panels hold at A 0.332 and B 0.0714.
+    - **Not** a correction: the 0.5/5/50 µg/L series is right. The abstract's 130/13/1.3
+      are cumulative *total* microcystins for the same three treatments; the dataset
+      correctly uses the MC-LR basis.
+
 ## 5. The *Lymnaea* addition — judgement calls to check
 
 All six rows are **single-concentration limit tests at 33 µg/L**, so no row is
@@ -282,56 +368,234 @@ yields **no ACR at all**. See section 1.
 
 ## 7. Open items — your call
 
-1. **Eight NOECs remain derived** as LC50/10 — three DeMott (*D. pulex*,
-   *D. pulicaria*, *D. hyalina*), three *Moina* (Nandini 2021) and two
-   *A. aegypti* (Kiviranta 1992, added 2026-12-15 and missed when this item
-   said six). Each is labelled `DERIVED VALUE` in the `note` column. All three
-   papers report only LC50s for mortality, so there may be nothing to pull.
+*Each item was re-checked against the live data on 2026-12-16. Three of the five
+have moved; the status line on each says how far it got and what, if anything, is
+still needed from you.*
 
-   All eight are acute, so each takes the acute-to-chronic ÷10 **on top of**
-   the datasheet's ÷10: the value entering SSD panel B is the reported LC50
-   divided by 100. SSD.qmd's Limitations states this is the intended
-   combination of the two assessment factors, but it is the largest
-   extrapolation in the analysis, and it sets the lowest point in the
-   distribution (*M. macrocopa*, 0.0156 µg/L from an LC50 of 1.56).
-2. **Five of ten Acute Values are duration-non-compliant** — *C. dubia* 168 h
-   and *Moina* 24 h against IV.E.1's 48 h; *Hexagenia* 72 h against IV.E.3's
-   96 h. Computed and reported in `ACR.qmd`. Retained because removing them
-   would leave too few genera to demonstrate anything.
-3. **22 of 84 rows are Mehinto-inherited and never independently verified**
-   against the primary literature — including the Gelinas rows that produced
-   the duplicate above.
+1. **Eight NOECs remain derived** as LC50/10 — three DeMott (*D. pulex*, *D. pulicaria*,
+   *D. hyalina*), three *Moina* (Nandini 2021) and two *A. aegypti* (Kiviranta 1992).
+   Each is labelled `DERIVED VALUE` in the `note` column.
+
+   **Status: CLOSED 2026-12-16. All three papers were read; no measured NOEC is
+   available in any of them, and all eight derived values stand.**
+
+   - *DeMott et al. 1991*: Table 1 reports **only** 24-h and 48-h LC50s with 95% CIs.
+     Per-concentration mortality appears only in figures, and only for *Diaptomus
+     birgei*, which is excluded as non-CA. The three *Daphnia* LC50s in the dataset
+     (9600, 21400, 11600 µg/L) match the paper's 48-h column exactly.
+   - *Kiviranta et al. 1992*: "Dead larvae were recorded after 24 hr and 48 hr" and
+     "LC50 values were calculated by the probit method (Finney, 1963)". Only the two
+     fitted LC50s are reported.
+   - *Nandini et al. 2021* (DOI `10.1016/j.ecohyd.2020.11.004`): the acute test used
+     five bioassay concentrations plus a separate control, 24 h, with the LC50 fitted
+     by probit. No per-concentration mortality, so nothing to read off. This also
+     confirms `doses = 5`.
+
+   **Decision on the *Moina* rows — LTH, 2026-12-16: "don't use that life table stuff.
+   Just use the LC50s."** Nandini also ran a life table at 5% and 10% of the LC50.
+   Those sub-lethal data are **not used**; the LC50s and the NOECs derived from them
+   stand as recorded (0.156, 0.130, 0.256 µg/L). No value changed.
+
+   **One point retained for disclosure, because a reviewer with the paper could raise
+   it:** 10% of the LC50 numerically equals the derived NOEC in all three rows, and the
+   life table reported significant effects at that concentration (life span, generation
+   time, gross and net reproductive rates). The derived NOEC is therefore a conservative
+   stand-in rather than an observed no-effect level — which is what the `DERIVED VALUE`
+   label already says, and it is true of all eight rows, not only these three. Worth a
+   sentence in the Limitations if the derived NOECs are described there.
+
+   Two further things the Nandini PDF settled, both favourable:
+   - **The source organism is *Microcystis*** — *M. aeruginosa* (June), *M. flos-aquae*
+     + *M. wesenbergii* (September), *M. flos-aquae* (March), from the Virgilio Uribe
+     Rowing Canal, Xochimilco, with microcystin quantified by ELISA before the
+     bioassays. This is a genuine microcystin exposure. **Caveat:** the discussion
+     notes *M. wesenbergii* contains "very little or no microcystins", which bears on
+     the September sample — the one with the lowest LC50.
+   - The workbook cites this paper as *Ecohydrology & Hydrobiology* **21(3)**;
+     Crossref records it as **issue 2**, pages 333–340. The dataset's `reference`
+     string carries no issue number, so nothing here is affected — but the workbook
+     citation is wrong in one of the two.
+
+   All eight rows are acute, so each takes the acute-to-chronic ÷10 **on top of** the
+   datasheet's ÷10: the value entering SSD panel B is the reported LC50 divided by 100.
+   SSD.qmd's Limitations states this is the intended combination of the two assessment
+   factors, but it remains the largest extrapolation in the analysis, and *M. macrocopa*
+   sets the lowest point in the distribution (0.0156 µg/L).
+
+2. **Acute Values that do not meet the Section IV.E duration rules.**
+
+   **Status: this item was wrong and is now corrected.** It previously read "five of
+   ten" and named only *C. dubia*, *Moina* and *Hexagenia*. The live figure computed
+   by `ACR.qmd` is **8 of 16**, and the list was missing both *Aedes aegypti* rows from
+   the outset; *Artemia salina* joined them on 2026-12-16. `ACR.qmd` has been right all
+   along — it computes this — so only this summary was stale. The full list:
+
+   | Species | Test | Required | Rule | Direction |
+   |---|---|---|---|---|
+   | *Aedes aegypti* | 24 h | 96 h | IV.E.3 | shorter |
+   | *Aedes aegypti* | 48 h | 96 h | IV.E.3 | shorter |
+   | *Artemia salina* | 24 h | 96 h | IV.E.3 | shorter |
+   | *Ceriodaphnia dubia* | 168 h | 48 h | IV.E.1 | longer |
+   | *Hexagenia* spp. | 72 h | 96 h | IV.E.3 | shorter |
+   | *Moina macrocopa* ×3 | 24 h | 48 h | IV.E.1 | shorter |
+
+   Retained because removing them would leave too few genera to demonstrate anything.
+   Half the Acute Values in the derivation now fail a duration rule, which is a stronger
+   statement than the one this document previously carried.
+
+3. **Mehinto-inherited rows never independently verified** against the primary
+   literature.
+
+   **Status: CLOSED 2026-12-16. Every Mehinto-inherited row in the live file has now
+   been read against its primary source.** The old figure of "22 of 84" predated several
+   rounds of trimming; the live file holds 62 rows, of which 26 are `source = Mehinto`
+   across 11 studies. All 11 have now been checked against the PDF.
+
+   The final four, read on 2026-12-16:
+   - **Shahmohamadloo et al. 2020** (`10.1016/j.ecoenv.2019.109945`) — **confirmed**.
+     LC50 5.53 µg/L for *C. dubia* and 85.72 µg/L for *D. magna* match the abstract,
+     and the reported reproductive effects at 2.5 µg/L are consistent with the LOECs
+     recorded on the Growth and Reproduction rows. Microcystins quantified by LC-MS/MS.
+   - **Abdel-Latif & Khashaba 2017** (`10.14202/vetworld.2017.955-963`) — **confirmed**.
+     The immersion arm used a single concentration of 500 µg MC-LR/L for 21 d, so
+     `doses = 1` is right; the paper states "No fish died throughout the whole
+     exposure", so the NOEC of 500 is correctly unbounded with no LOEC; and `acute` is
+     right, since 21 d is below the 28 d a fish needs to count as chronic.
+   - **Lamb et al. 2019** (`10.1371/journal.pone.0219342`) — LC50 of 26.3 µg/L
+     confirmed (48 h, 25 °C, Finney probit, purified MC-LR). **`doses` corrected 7 → 6**:
+     the series is 0, 0.005, 0.05, 0.5, 5.0, 50, 100 µg/L and the 0 is the control,
+     which this dataset's convention excludes — independently confirmed by the paper's
+     `F5,30`, i.e. six treatment groups. The NOEC/LOEC were **left as recorded**: the
+     paper says 0.5, 5.0 and 50 µg/L differ "from each other", not from the control,
+     so it neither confirms nor refutes the NOEC; the control comparisons are letter
+     codes in Fig. 1. Also settled: the temperature experiment held concentration fixed
+     at 26.3 µg/L, so there is no temperature-specific LC50 to choose between.
+   - **Freitas et al. 2014** (`10.1016/j.hal.2013.11.004`) — see §4 item 13; the LC50
+     was confirmed but the NOEC and LOEC were removed on LTH's instruction.
+
+   **A pattern worth noting:** three of the studies checked today had `doses` counts
+   that included the control — Freitas (8 → 7), Lamb (7 → 6) — against a convention
+   that excludes it. Worth a spot-check of the remaining counts if the column is
+   reported in Table S1, which it is.
+
 4. **Nominal-concentration rule cannot be audited from the data.**
-   `ToxSummary.csv` records no quantification method.
-5. ***Lymnaea*'s native-genus basis needs checking.** The workbook justifies
-   it with "Lymnaeid pond snails generally are native to California" - that is
-   a claim about **Lymnaeidae, the family**, not about *Lymnaea*, the genus.
-   A California species list for the family runs heavily to *Galba*,
-   *Stagnicola*, *Lanx*, *Radix* and *Pseudosuccinea*; the only *Lymnaea* on it
-   is *L. stagnalis* itself. If so, "native species in genus" is circular - it
-   reduces to the species claim, which the FWGNA account the workbook cites
-   says has no recent Californian records. NatureServe ranks it SNR (unranked)
-   in California. COUNTER-ARGUMENT: the genus concept is contested, and Correa
-   et al. (2010) argued *Lymnaea* should absorb much of what is now called
-   *Stagnicola* - under that reading the basis holds. Worth a definitive check
-   in GBIF or CNDDB rather than a web search. **If *Lymnaea* were dropped the
-   HC5 would return to roughly 0.0581 µg/L** and CA-relevant counts to 15
-   species across 20 studies.
+   `ToxSummary.csv` records no quantification method, so Table 1's distinction between
+   nominal purified/commercial-grade toxin (admitted) and nominal cell extracts
+   (excluded) cannot be checked from the file itself.
+
+   **Status: the premise holds — only 4 of 62 rows name a toxin form in `congener`, the
+   rest say just "Microcystin-LR" or "Microcystins". But the underlying worry has now
+   been answered for the 15 studies whose PDFs are in hand, by reading each paper's
+   methods directly (2026-12-16):**
+
+   - **Purified or commercial-grade toxin — admitted by Table 1 (10 studies):**
+     DeMott 1991 (>98% by HPLC), Kiviranta 1992 (ODS-HPLC purified), Delaney 1995
+     (HPLC purified), Fischer 2000 (Calbiochem, nominal in FETAX solution),
+     Dvorakova 2002 (purified MCYST-LR), Jin 2024 (≥95% by HPLC, purchased),
+     Lamb 2019 (Sigma-Aldrich), Gerard 2005 (commercial, Alexis), Oberemm 1999
+     (purified arm, concentrations confirmed by HPLC), Bury 1995 (purified MC-LR arm).
+   - **Cell material or extract, but with microcystin content MEASURED (5 studies):**
+     Tencalla 1994 (freeze-dried algae, MC-LR content quantified), Bury 1995 (lysed
+     toxic cells arm, 41–68 µg MC-LR/L measured), Shahmohamadloo 2020 (LC-MS/MS),
+     Nandini 2021 (ELISA), Freitas 2014 (ELISA, 6010 µg/g).
+
+   **Nothing in those 15 is "nominal (cell extracts)", the category Table 1 excludes.**
+   Every extract-based exposure had its microcystin content measured, which Table 1
+   admits. Note that Oberemm and Bury each ran *both* a purified and an extract arm, so
+   the arm matters: Oberemm's rows are the purified arm, and Bury contributes one row
+   from each.
+
+   **One row to look at — Abdel-Latif & Khashaba 2017.** The paper says plainly "Fish
+   were immersed in the crude extract" at 500 µg MC-LR/L, with the lyophilised cells
+   stated at 3500 µg/g. It is not clear from the text whether the 500 µg/L was measured
+   in the water or computed from the cell content. If computed, this is the one row in
+   the dataset that may fall under Table 1's excluded "nominal (cell extracts)". It is a
+   single unbounded NOEC on a row that contributes no LC50, so the exposure is low, but
+   it is the one place the rule may actually bite. **Flagged, not changed.**
+
+   **What remains genuinely open:** the 8 studies without PDFs (listed in §4 item 14)
+   cannot be classified, and the dataset still has no column recording any of this.
+   Adding one is a schema change — a 20th column, plus `repo-map.json`, `README.md` and
+   possibly Table S1 — so it is left for you to decide rather than done unilaterally.
+   The findings above are recorded in the row notes meanwhile.
+
+5. ***Lymnaea*'s `ca_native_genus` flag is weakly supported — but it is not
+   load-bearing.**
+
+   **Status: CLOSED 2026-12-16.** The disposal proposed below was carried out: the flag
+   stays `Yes`, and all six *Lymnaea* rows now carry a note recording that it rests on a
+   family-level claim and a contested genus concept, that GBIF's current backbone makes
+   it effectively circular, and that `ca_relevant` does not depend on it. No number
+   moves either way. The detail and the GBIF evidence follow.
+
+
+   **Status: checked against GBIF on 2026-12-16. The concern is substantiated, and the
+   item is also smaller than it looked.**
+
+   Taking the smaller part first, because it governs what follows: §11 records LTH's
+   2026-12-14 ruling that *L. stagnalis* **is** a California native species. The row
+   carries `ca_native = Yes`, and `ca_relevant` is `Yes` on that flag alone. So
+   `ca_native_genus` is **redundant for this species** — flipping it would not change
+   `ca_relevant`, would not drop a single row, and would not move the HC5. This is a
+   data-accuracy question about one flag, not a decision with a number attached.
+   The earlier "if *Lymnaea* were dropped the HC5 returns to ~0.0581 µg/L" scenario
+   applies only if the **species-level** ruling were reversed, and that ruling is yours
+   and already made.
+
+   What GBIF shows, for the record (California; `familyKey` 2852, `genusKey` 2291251):
+   - **The family is genuinely well represented** — 2001 California records across 12
+     genera, led by *Ladislavella* (608), *Galba* (555), *Lanx* (222), *Radix* (170),
+     *Stagnicola* (103) and *Pseudosuccinea* (74). The workbook's sentence is true
+     *as a statement about the family*.
+   - **The genus is not.** *Lymnaea* has 133 California records in five species, and
+     once the basis of each record is examined the list nearly collapses:
+     *L. lawsoni*, *L. alamosensis* and *L. contracosta* are **fossil specimens only**;
+     *L. leai* has 3 undated museum lots; and the remaining 29 records are
+     ***L. stagnalis* itself**. So every non-*stagnalis* record in the genus is a
+     fossil or an undated lot.
+
+   **A separate finding, and it cuts the other way.** Of the 29 *L. stagnalis*
+   records, 12 carry a year, spanning 1879–2025, and **two are 1984 or later**: a 2001
+   preserved specimen at the California Academy of Sciences from Papoose Meadow,
+   Lassen County, and a **2025 research-grade iNaturalist observation**. So the species
+   *is* recently recorded in California. That **supports your 2026-12-14 ruling** and
+   **contradicts the FWGNA account the workbook cites**, which reports no recent
+   Californian records — worth knowing, since the workbook quotes that account as a
+   reason for doubt.
+
+   On the genus question, though, GBIF's current backbone leaves the native-genus basis
+   effectively circular: strip out the fossils and *L. stagnalis* itself and almost
+   nothing remains.
+
+   **The counter-argument still stands.** Correa et al. (2010) argued *Lymnaea* should
+   absorb much of what is now *Stagnicola*. GBIF currently treats *Stagnicola*,
+   *Ladislavella* and *Hinkleyia* as separate accepted genera; under Correa's broader
+   concept they would fall inside *Lymnaea* and the flag would be sound. So the only
+   live question is **which genus concept to adopt**, and the answer changes nothing
+   downstream.
+
+   **Suggested disposal:** leave `ca_native_genus` as `Yes` but record in the row note
+   that it rests on a family-level claim and a contested genus concept, and that the
+   inclusion does not depend on it. Say so once in the manuscript if the nativity
+   basis is described per species.
 
 ---
 
-## 8. Manuscript errors on record
+## 8. Manuscript edits — LTH is handling these separately
 
-These are in the Word document, not the repository:
+**Not a repository to-do.** LTH took these on directly on 2026-12-16; they are recorded here only so the findings are not lost, and they are no longer tracked as open items. Every one of them is in the Word document, not in this repository, so nothing in the code or data depends on them. The five below were the state of the manuscript as of 2026-12-15; check them against the current draft before acting, since item 5's counts in particular have moved more than once:
 
 1. §3.2 says the FACR pairing is available for *O. mykiss* — it is *D. magna*.
 2. §3.2's ACR passage still describes a ratio below 1, acclimation, and
    FACR = 2 — all consequences of the Wan unit error.
-3. §3.1's "one native + eight native-genus + eight resident" sums to 17 but
-   there are now 16 CA-relevant species.
+3. §3.1's "one native + eight native-genus + eight resident" sums to 17; the live
+   data give **20 CA-relevant species**, which split **5 native species + 11
+   native-genus + 4 resident-only** on a native > native-genus > resident
+   precedence. (Raw flag totals overlap and do not sum: 5 native, 16 native-genus,
+   13 resident.)
 4. §3.2 says the modified SSD spans "six different families" — it is seven.
-5. §3.1's counts need refreshing: **35 studies**, **16 CA-relevant species**,
-   **27 acute + 24 chronic** CA-relevant rows.
+5. §3.1's counts need refreshing. **Recomputed from the live data 2026-12-16:**
+   **23 studies**, **20 CA-relevant species**, **37 acute + 25 chronic** rows (62 total).
 
 ---
 
