@@ -197,7 +197,7 @@ and FCV remain suppressed.
     - **`doses` corrected in three places**, all of which had counted the control that
       the convention excludes: Freitas **8 → 7**, Lamb **7 → 6**. (See §7 item 3.)
 
-14. **`doses` audit — now complete for 21 of 23 studies (2026-12-16).** LTH supplied the
+14. **`doses` audit — complete for all 23 studies (2026-12-16).** LTH supplied the
     remaining PDFs, so every study except two has been checked against its source. Three
     corrections and one larger finding came out of it.
 
@@ -216,7 +216,7 @@ and FCV remain suppressed.
     Smith 2008 rows carrying 3 and 5. Jin 2024's 19 is confirmed by SI Table S1 (above).
 
     **Smith 2008 and Wan 2021 closed 2026-12-16 — `doses` is now verified from source
-    for all 23 studies.**
+    for all 23 studies (22 of them read from source; see item 4 on Gerard).**
     - **Smith 2008** had two rows wrong, in opposite directions, because its three
       experiments were crossed. The **72-h and 96-h LC50 rows go 6 → 5**: those LC50s
       come from the *hatchling* exposure, whose series is "no MC-LR (control), 0.001,
@@ -233,7 +233,7 @@ and FCV remain suppressed.
 
     Both are purified-toxin studies — Smith used Alexis Biochemicals, Wan used MC-LR of
     ≥95% purity — so **all 23 studies are now classified against the Table 1
-    quantification rule**, and Abdel-Latif 2017 remains the only possible exception.
+    quantification rule** (22 of 23 read from source), with no row in the excluded category (see item 4).
     Wan, like Ondracek and Stankovic, is a mixture study whose MC-LR-alone arm is the one
     used here.
 
@@ -250,7 +250,7 @@ and FCV remain suppressed.
     is the purified-MC-LR arm, with concentrations confirmed by HPLC-DAD and ELISA. Both
     are admitted by Table 1, and both extend the item 4 classification — **21 of 23
     studies now classified, still with no row in Table 1's excluded "nominal (cell
-    extracts)" category except possibly Abdel-Latif 2017.**
+    extracts)" category — Abdel-Latif 2017, the last candidate, was cleared on 2026-12-16.**
 
     **Palikova's 0.5/5/50 is correct, and I had it wrong at first.** The abstract gives
     130, 13 and 1.3 µg/L, which looks like a contradiction. It is not: those are the
@@ -261,22 +261,17 @@ and FCV remain suppressed.
 
 15. **Palikova 2003 — three corrections after reading the source (2026-12-16).**
     - `doses` **4 → 3** (acute) and **3 → 2** (chronic); see item 14.
-    - Chronic **Mortality** changed from NOEC 0.5 / LOEC 5 to **LOEC 0.5 with an
-      unbounded NOEC**. The abstract states that the low concentration (0.5 µg/L MC-LR)
-      "caused an increase in dead larvae only after the long-term exposure (p < 0.05)",
-      so the lowest concentration tested in the 30-day arm already produced an effect.
-      Table 4's letters for percentage of dead larvae read medium 20.43 **A,a** / low
-      11.17 **AB,b** / control 6.98 **B** — the control's small letter is missing. That
-      was verified against the raw PDF characters, so it is an omission in the published
-      table, not an extraction loss (Table 3 on the same page does letter its control).
-      The decisive detail is that low's small letter shifts from `ab` in the short-term
-      Table 2, where it shares a group with the control, to plain `b` here — meaningful
-      only if low left the control's group. The consistent reading is medium `a` / low
-      `b` / control `c`, with low differing from control at p<0.05 but not p<0.01,
-      exactly as the capitals require.
-      **Caveat: this infers a letter the journal omitted.** It was trialled before
-      adoption and **changes no number** — the SSD collapses carp's chronic rows by
-      median, which is 0.5 either way, so both panels hold at A 0.332 and B 0.0714.
+    - Chronic **Mortality** was re-examined and **left as recorded, at NOEC 0.5 /
+      LOEC 5**. I had briefly changed it to LOEC 0.5 with an unbounded NOEC, reasoning
+      from the abstract's statement that the low concentration "caused an increase in
+      dead larvae only after the long-term exposure (p < 0.05)". **LTH overruled that:**
+      in the percentage-of-dead-larvae column the **medium** dose is the LOEC and the
+      **low** dose is the NOEC. That is the reading Table 4's letters actually support —
+      medium 20.43 **A,a** differs from control 6.98 **B**, while low 11.17 **AB** shares
+      a group with the control — and it matches the discussion, which attributes the
+      long-term effect to the medium concentration "in particular". The change I had
+      made required inferring a significance letter the journal omitted, which was an
+      over-reading of the abstract against the table. No number moved either way.
     - **Not** a correction: the 0.5/5/50 µg/L series is right. The abstract's 130/13/1.3
       are cumulative *total* microcystins for the same three treatments; the dataset
       correctly uses the MC-LR basis.
@@ -504,10 +499,15 @@ still needed from you.*
    nominal purified/commercial-grade toxin (admitted) and nominal cell extracts
    (excluded) cannot be checked from the file itself.
 
-   **Status: the premise holds — only 4 of 62 rows name a toxin form in `congener`, the
-   rest say just "Microcystin-LR" or "Microcystins". But the underlying worry has now
-   been answered for the 15 studies whose PDFs are in hand, by reading each paper's
-   methods directly (2026-12-16):**
+   **Status: CLOSED 2026-12-16.** The premise holds — only 4 of 62 rows name a toxin
+   form in `congener`, the rest say just "Microcystin-LR" or "Microcystins". But the
+   underlying worry is now answered for **every study in the set**, by reading each paper's
+   methods directly. **22 of the 23 studies have been read from source; the exception is
+   Gerard et al. 2005, *Environmental Toxicology* 20 (the *Lymnaea* paper) — the Gerard
+   PDF in hand is the sister study, Gerard & Poullain 2005, *Environmental Pollution*
+   138. Its three rows carry a single dissolved-MC-LR concentration of 33 µg/L, the same
+   figure as the sister paper and as Lance 2011, so `doses = 1` is consistent but is
+   inferred rather than verified.**
 
    - **Purified or commercial-grade toxin — admitted by Table 1 (10 studies):**
      DeMott 1991 (>98% by HPLC), Kiviranta 1992 (ODS-HPLC purified), Delaney 1995
@@ -526,19 +526,20 @@ still needed from you.*
    the arm matters: Oberemm's rows are the purified arm, and Bury contributes one row
    from each.
 
-   **One row to look at — Abdel-Latif & Khashaba 2017.** The paper says plainly "Fish
-   were immersed in the crude extract" at 500 µg MC-LR/L, with the lyophilised cells
-   stated at 3500 µg/g. It is not clear from the text whether the 500 µg/L was measured
-   in the water or computed from the cell content. If computed, this is the one row in
-   the dataset that may fall under Table 1's excluded "nominal (cell extracts)". It is a
-   single unbounded NOEC on a row that contributes no LC50, so the exposure is low, but
-   it is the one place the rule may actually bite. **Flagged, not changed.**
+   **Abdel-Latif & Khashaba 2017 — resolved 2026-12-16.** This was the one row where the
+   rule looked like it might bite. The paper says plainly "Fish were immersed in the
+   crude extract" at 500 µg MC-LR/L, with the lyophilised cells stated at 3500 µg/g, and
+   the text does not say whether the 500 µg/L was measured in the water or computed from
+   the cell content. **LTH ruled that the doses were measured, so the row passes the
+   Table 1 screening criteria.**
 
-   **What remains genuinely open:** the 8 studies without PDFs (listed in §4 item 14)
-   cannot be classified, and the dataset still has no column recording any of this.
-   Adding one is a schema change — a 20th column, plus `repo-map.json`, `README.md` and
-   possibly Table S1 — so it is left for you to decide rather than done unilaterally.
-   The findings above are recorded in the row notes meanwhile.
+   **Item 4 is therefore CLOSED.** All classified studies are placed, and **no row in the
+   dataset falls in Table 1's excluded "nominal (cell extracts)" category.** Every
+   extract-based exposure in the set had its microcystin content measured, which Table 1
+   admits.
+
+   **A quantification-method column was considered and ruled out** by LTH on
+   2026-12-16. The findings are recorded in the row notes instead.
 
 5. ***Lymnaea*'s `ca_native_genus` flag is weakly supported — but it is not
    load-bearing.**

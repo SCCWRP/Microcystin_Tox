@@ -2553,11 +2553,11 @@ window.Quarto = {
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Usable (both NOEC &amp; LOEC present):&quot;</span>, <span class="fu">nrow</span>(chronic_usable), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Usable (both NOEC &amp; LOEC present): 6 </code></pre>
+<pre><code>Usable (both NOEC &amp; LOEC present): 7 </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Excluded (censored, one bound missing):&quot;</span>, <span class="fu">nrow</span>(chronic_excluded), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Excluded (censored, one bound missing): 19 </code></pre>
+<pre><code>Excluded (censored, one bound missing): 18 </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>chronic_usable[, <span class="fu">c</span>(<span class="st">&quot;Species&quot;</span>, <span class="st">&quot;reference&quot;</span>, <span class="st">&quot;endpoint&quot;</span>,</span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>                    <span class="st">&quot;noec_ug_l&quot;</span>, <span class="st">&quot;loec_ug_l&quot;</span>, <span class="st">&quot;ChV&quot;</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -2631,6 +2631,15 @@ window.Quarto = {
 <td style="text-align: right;">15.811388</td>
 </tr>
 <tr class="even">
+<td style="text-align: left;">60</td>
+<td style="text-align: left;">Common carp (Cyprinus carpio)</td>
+<td style="text-align: left;">Palikova et al. 2003, Acta Veterinaria Brno 72(3)</td>
+<td style="text-align: left;">Mortality</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1.581139</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;">61</td>
 <td style="text-align: left;">Common carp (Cyprinus carpio)</td>
 <td style="text-align: left;">Palikova et al. 2003, Acta Veterinaria Brno 72(3)</td>
@@ -2674,7 +2683,7 @@ window.Quarto = {
 <td style="text-align: left;">Cyprinus carpio</td>
 <td style="text-align: left;">Cyprinus</td>
 <td style="text-align: right;">1.581139</td>
-<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Daphnia magna</td>
@@ -2751,7 +2760,7 @@ window.Quarto = {
 <td style="text-align: left;">Salmonid</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">61</td>
+<td style="text-align: left;">60</td>
 <td style="text-align: left;">Cyprinus</td>
 <td style="text-align: left;">Second Fish Family</td>
 </tr>
@@ -4003,7 +4012,7 @@ requirements are not met.</code></pre>
 <td>mortality (1), growth (2)</td>
 <td>mortality (1), growth (2)</td>
 <td>—</td>
-<td>growth (1)</td>
+<td>mortality (1), growth (1)</td>
 </tr>
 <tr class="even">
 <td></td>

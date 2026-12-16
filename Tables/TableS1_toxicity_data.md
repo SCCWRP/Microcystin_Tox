@@ -62,7 +62,7 @@
 | Common carp (Cyprinus carpio) | Palikova et al. 2003, Acta Veterinaria Brno 72(3) | Embryonic | Mortality | Microcystins | 8 | acute | 0.5 | 5 |  | 3 | Second Fish Family | Yes | No | No | No |
 | Common carp (Cyprinus carpio) | Palikova et al. 2003, Acta Veterinaria Brno 72(3) | Embryonic | Growth | Microcystins | 8 | acute | 5 | 50 |  | 3 | Second Fish Family | Yes | No | No | No |
 | Common carp (Cyprinus carpio) | Palikova et al. 2003, Acta Veterinaria Brno 72(3) | Embryonic | Growth | Microcystins | 8 | acute | 5 | 50 |  | 3 | Second Fish Family | Yes | No | No | No |
-| Common carp (Cyprinus carpio) | Palikova et al. 2003, Acta Veterinaria Brno 72(3) | Embryonic | Mortality | Microcystins | 30 | chronic |  | 0.5 |  | 2 | Second Fish Family | Yes | No | No | No |
+| Common carp (Cyprinus carpio) | Palikova et al. 2003, Acta Veterinaria Brno 72(3) | Embryonic | Mortality | Microcystins | 30 | chronic | 0.5 | 5 |  | 2 | Second Fish Family | Yes | No | No | No |
 | Common carp (Cyprinus carpio) | Palikova et al. 2003, Acta Veterinaria Brno 72(3) | Embryonic | Growth | Microcystins | 30 | chronic | 0.5 | 5 |  | 2 | Second Fish Family | Yes | No | No | No |
 | Common carp (Cyprinus carpio) | Palikova et al. 2003, Acta Veterinaria Brno 72(3) | Embryonic | Growth | Microcystins | 30 | chronic | 5 |  |  | 2 | Second Fish Family | Yes | No | No | No |
 | Nile tilapia (Oreochromis niloticus) | Abdel-Latif and Khashaba 2017, Veterinary World, 10 | Adult | Mortality | Microcystin-LR | 21 | acute | 500 |  |  | 1 | Second Fish Family | Yes | No | No | No |
