@@ -253,9 +253,18 @@ yields **no ACR at all**. See section 1.
 
 ## 7. Open items — your call
 
-1. **Six NOECs remain derived** as LC50/10 (three DeMott, three *Moina*). Each
-   is labelled in the `note` column. Both papers report only LC50s for
-   mortality, so there may be nothing to pull.
+1. **Eight NOECs remain derived** as LC50/10 — three DeMott (*D. pulex*,
+   *D. pulicaria*, *D. hyalina*), three *Moina* (Nandini 2021) and two
+   *A. aegypti* (Kiviranta 1992, added 2026-12-15 and missed when this item
+   said six). Each is labelled `DERIVED VALUE` in the `note` column. All three
+   papers report only LC50s for mortality, so there may be nothing to pull.
+
+   All eight are acute, so each takes the acute-to-chronic ÷10 **on top of**
+   the datasheet's ÷10: the value entering SSD panel B is the reported LC50
+   divided by 100. SSD.qmd's Limitations states this is the intended
+   combination of the two assessment factors, but it is the largest
+   extrapolation in the analysis, and it sets the lowest point in the
+   distribution (*M. macrocopa*, 0.0156 µg/L from an LC50 of 1.56).
 2. **Five of ten Acute Values are duration-non-compliant** — *C. dubia* 168 h
    and *Moina* 24 h against IV.E.1's 48 h; *Hexagenia* 72 h against IV.E.3's
    96 h. Computed and reported in `ACR.qmd`. Retained because removing them
