@@ -216,7 +216,7 @@ and FCV remain suppressed.
     Smith 2008 rows carrying 3 and 5. Jin 2024's 19 is confirmed by SI Table S1 (above).
 
     **Smith 2008 and Wan 2021 closed 2026-12-16 — `doses` is now verified from source
-    for all 23 studies (22 of them read from source; see item 4 on Gerard).**
+    for all 23 studies, every one of them read from source.**
     - **Smith 2008** had two rows wrong, in opposite directions, because its three
       experiments were crossed. The **72-h and 96-h LC50 rows go 6 → 5**: those LC50s
       come from the *hatchling* exposure, whose series is "no MC-LR (control), 0.001,
@@ -233,7 +233,7 @@ and FCV remain suppressed.
 
     Both are purified-toxin studies — Smith used Alexis Biochemicals, Wan used MC-LR of
     ≥95% purity — so **all 23 studies are now classified against the Table 1
-    quantification rule** (22 of 23 read from source), with no row in the excluded category (see item 4).
+    quantification rule** (all 23 read from source), with no row in the excluded category (see item 4).
     Wan, like Ondracek and Stankovic, is a mixture study whose MC-LR-alone arm is the one
     used here.
 
@@ -502,25 +502,29 @@ still needed from you.*
    **Status: CLOSED 2026-12-16.** The premise holds — only 4 of 62 rows name a toxin
    form in `congener`, the rest say just "Microcystin-LR" or "Microcystins". But the
    underlying worry is now answered for **every study in the set**, by reading each paper's
-   methods directly. **22 of the 23 studies have been read from source; the exception is
-   Gerard et al. 2005, *Environmental Toxicology* 20 (the *Lymnaea* paper) — the Gerard
-   PDF in hand is the sister study, Gerard & Poullain 2005, *Environmental Pollution*
-   138. Its three rows carry a single dissolved-MC-LR concentration of 33 µg/L, the same
-   figure as the sister paper and as Lance 2011, so `doses = 1` is consistent but is
-   inferred rather than verified.**
+   methods directly. **All 23 studies have been read from source (the last, Gerard et al.
+   2005, *Environmental Toxicology* 20, was supplied by LTH on 2026-12-16).**
 
-   - **Purified or commercial-grade toxin — admitted by Table 1 (10 studies):**
+   - **Purified or commercial-grade toxin — admitted by Table 1 (17 studies):**
      DeMott 1991 (>98% by HPLC), Kiviranta 1992 (ODS-HPLC purified), Delaney 1995
      (HPLC purified), Fischer 2000 (Calbiochem, nominal in FETAX solution),
      Dvorakova 2002 (purified MCYST-LR), Jin 2024 (≥95% by HPLC, purchased),
-     Lamb 2019 (Sigma-Aldrich), Gerard 2005 (commercial, Alexis), Oberemm 1999
-     (purified arm, concentrations confirmed by HPLC), Bury 1995 (purified MC-LR arm).
-   - **Cell material or extract, but with microcystin content MEASURED (5 studies):**
+     Lamb 2019 (Sigma-Aldrich), Gerard & Poullain 2005 and Gerard et al. 2005 (both
+     Alexis, 33 µg/L), Huang 2012 (purified), Lance 2011 (dissolved MC-LR, 33 µg/L),
+     Ondracek 2015 (Enzo Life Sciences), Smith 2008 (Alexis Biochemicals), Stankovic
+     2022 (purified, HPLC-DAD and ELISA confirmed), Wan 2021 (≥95% purity), Oberemm
+     1999 (purified arm, concentrations confirmed by HPLC), Bury 1995 (purified arm).
+   - **Cell material or extract, but with microcystin content MEASURED (7 studies):**
      Tencalla 1994 (freeze-dried algae, MC-LR content quantified), Bury 1995 (lysed
      toxic cells arm, 41–68 µg MC-LR/L measured), Shahmohamadloo 2020 (LC-MS/MS),
-     Nandini 2021 (ELISA), Freitas 2014 (ELISA, 6010 µg/g).
+     Nandini 2021 (ELISA), Freitas 2014 (ELISA, 6010 µg/g), Palikova 2003 (crude
+     extract, MC content by HPLC), Abdel-Latif 2017 (crude extract; LTH confirmed the
+     doses were measured).
 
-   **Nothing in those 15 is "nominal (cell extracts)", the category Table 1 excludes.**
+   Bury contributes a row from each category, which is why the two counts sum to 24
+   rather than 23.
+
+   **Nothing in the set is "nominal (cell extracts)", the category Table 1 excludes.**
    Every extract-based exposure had its microcystin content measured, which Table 1
    admits. Note that Oberemm and Bury each ran *both* a purified and an extract arm, so
    the arm matters: Oberemm's rows are the purified arm, and Bury contributes one row
