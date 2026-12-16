@@ -4,9 +4,9 @@
 
 | Species | Reference | Life stage | Endpoint | Congener | Exposure (d) | Exposure class | NOEC (ug/L) | LOEC (ug/L) | Other dose metric (ug/L) | Concentrations tested | EPA taxonomic category | CA resident | CA native species | CA native genus | NOEC derived as LC50/10 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| African clawed frog (Xenopus laevis) | Dvorakova et al. 2002, Environmental Toxicology, 17 | Embryonic | Growth | Microcystin-LR | 4 | acute | 10 | 25 |  |  | Chordata | Yes | No | No | No |
-| African clawed frog (Xenopus laevis) | Dvorakova et al. 2002, Environmental Toxicology, 17 | Embryonic | Mortality | Microcystin-LR | 4 | acute | 250 | 500 |  |  | Chordata | Yes | No | No | No |
-| African clawed frog (Xenopus laevis) | Dvorakova et al. 2002, Environmental Toxicology, 17 | Embryonic | Growth | Microcystin-LR | 4 | acute | 500 |  |  |  | Chordata | Yes | No | No | No |
+| African clawed frog (Xenopus laevis) | Dvorakova et al. 2002, Environmental Toxicology, 17 | Embryonic | Growth | Microcystin-LR | 4 | acute | 10 | 25 |  | 5 | Chordata | Yes | No | No | No |
+| African clawed frog (Xenopus laevis) | Dvorakova et al. 2002, Environmental Toxicology, 17 | Embryonic | Mortality | Microcystin-LR | 4 | acute | 250 | 500 |  | 5 | Chordata | Yes | No | No | No |
+| African clawed frog (Xenopus laevis) | Dvorakova et al. 2002, Environmental Toxicology, 17 | Embryonic | Growth | Microcystin-LR | 4 | acute | 500 |  |  | 5 | Chordata | Yes | No | No | No |
 | African clawed frog (Xenopus laevis) | Fischer and Dietrich, 2000, Aquatic Toxicology, 49 | Embryonic | Growth | Microcystin-LR, RR | 5 | acute | 2000 |  |  | 5 | Chordata | Yes | No | No | No |
 | African clawed frog (Xenopus laevis) | Fischer and Dietrich, 2000, Aquatic Toxicology, 49 | Embryonic | Mortality | Microcystin-LR, RR | 5 | acute | 2000 |  |  | 5 | Chordata | Yes | No | No | No |
 | African clawed frog (Xenopus laevis) | Ondracek et al. 2015, Neuro Endocrinology Letters 36 (Suppl 1) | Embryonic | Growth | Microcystin-LR | 4 | acute |  | 500 |  | 1 | Chordata | Yes | No | No | No |
