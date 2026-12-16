@@ -142,6 +142,19 @@ and FCV remain suppressed.
     rounded to 0.5 and put in the wrong column. Every *Daphnia* value in the
     same table matches both Alvina's extraction and Smith 2008's independent
     reproduction of it. **Fixed:** replaced by two rows, one per test design.
+11. **The Tencalla citation is two papers merged, and the value belongs to
+    neither as cited.** The *O. mykiss* row is referenced as "Tencalla et al.
+    1994, Toxicon, 35" with a 4-d mortality NOEC of 73 µg/L. *Toxicon* volume
+    35 is **1997**, not 1994, and the 1997 paper (Tencalla & Dietrich,
+    *Toxicon* 35(4):583–595, "Biochemical characterization of microcystin
+    toxicity in rainbow trout") is a **single-dose gavage study** — one oral
+    dose of 5700 µg MC-LR/kg bw over 72 h, with **no mortality** and no
+    waterborne concentration anywhere in it. The string "73" does not occur
+    in that paper. The 73 µg/L almost certainly comes from Tencalla, Dietrich
+    & Schlatter 1994, *Aquatic Toxicology* 30:215–224, a different study.
+    **Not yet fixed** — the correct source needs to be obtained and the row
+    re-extracted from it, including whether a waterborne 4-d exposure is what
+    was actually run.
 
 ---
 
