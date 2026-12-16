@@ -22,6 +22,7 @@ Criteria for the Protection of Aquatic Organisms and Their Uses* (Stephan et al.
 | `SSD.qmd` | Chronic and modified SSDs — log-normal fits at the California-relevant scope using `ssdtools` |
 | `Data/ToxSummary.csv` | Compiled microcystin toxicity dataset (see below) |
 | `Data/microcystin_toxicity_values_LTH_merged.xlsx` | Cross-check of this dataset against an independently compiled value list, with a change log |
+| `repo-map.json` | Machine-readable map of the repository: entry points, the regeneration pipeline, which script produces which output, and the `ToxSummary.csv` data dictionary. Hand-maintained — update it when files, inputs or outputs change |
 
 ## Data: `ToxSummary.csv`
 
@@ -42,7 +43,7 @@ Key columns:
 | `noec_ug_l` | No Observed Effect Concentration (µg/L) |
 | `loec_ug_l` | Lowest Observed Effect Concentration (µg/L) |
 | `other_dose_ug_l` | Other reported dose values (µg/L) |
-| `doses` | Full dose series tested |
+| `doses` | Number of non-control test concentrations used in the study (controls excluded). Blank where the source has not yet been checked. Reported in Table S1 as `Concentrations tested` |
 | `group` | Broad taxonomic group (e.g., Chordata, Crustacea, Insecta) |
 | `ca_resident` | `Yes` if the species has an established California population |
 | `ca_native` | `Yes` if the species is native to California |
