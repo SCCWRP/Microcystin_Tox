@@ -97,7 +97,7 @@
         { "name": "noec_ug_l", "type": "number", "nullable": true, "description": "No Observed Effect Concentration, ug/L." },
         { "name": "loec_ug_l", "type": "number", "nullable": true, "description": "Lowest Observed Effect Concentration, ug/L." },
         { "name": "other_dose_ug_l", "type": "string", "nullable": true, "description": "Other reported dose metrics as free text, e.g. 'LC50 = 5.53'." },
-        { "name": "doses", "type": "integer", "nullable": true, "description": "Count of non-control test concentrations used in the study, excluding controls. Blank where the source has not yet been checked. Surfaced in Table S1 as 'Concentrations tested'. NOTE: README.md describes this field as the full dose series, which is stale - it is a count, not a series." },
+        { "name": "doses", "type": "integer", "nullable": true, "description": "Count of non-control test concentrations used in the study, excluding controls. Surfaced in Table S1 as 'Concentrations tested'. Complete as of 2026-12-16: all 62 rows carry a count, each read from the source paper's methods. Leave blank only where a source genuinely does not state it." },
         { "name": "group", "type": "string", "description": "EPA taxonomic category used for the eight-family minimum.", "enum": ["Salmonid", "Second Fish Family", "Chordata", "Planktonic Crustacean", "Benthic Crustacean", "Insect", "Rotifera, Annelida, Mollusca", "Other Phylum"] },
         { "name": "ca_resident", "type": "string", "description": "Yes if the species has an established California population." },
         { "name": "ca_native", "type": "string", "description": "Yes if the species is native to California." },
