@@ -152,9 +152,15 @@ and FCV remain suppressed.
     waterborne concentration anywhere in it. The string "73" does not occur
     in that paper. The 73 µg/L almost certainly comes from Tencalla, Dietrich
     & Schlatter 1994, *Aquatic Toxicology* 30:215–224, a different study.
-    **Not yet fixed** — the correct source needs to be obtained and the row
-    re-extracted from it, including whether a waterborne 4-d exposure is what
-    was actually run.
+    **Fixed 2026-12-16.** The 1994 *Aquatic Toxicology* paper was obtained and
+    confirms it: Table 1's waterborne arm exposed yearling trout to 8 and
+    16 mg freeze-dried algae/L, equivalent to **36.60 and 73.10 µg
+    microcystin-LR/L**, with no lethality and no liver damage at either over
+    96 h (n = 10 per group). So the value, the 4-d duration and the mortality
+    endpoint were all right, and the NOEC of 73 µg/L is the highest
+    concentration tested — an unbounded NOEC, not a bounded one. Only the
+    citation was wrong; it now reads "Tencalla et al. 1994, Aquatic
+    Toxicology, 30", and the row's `note` records the correction.
 
 ---
 

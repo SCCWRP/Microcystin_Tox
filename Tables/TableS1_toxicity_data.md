@@ -58,7 +58,7 @@
 | Rainbow trout (Oncorhynchus mykiss) | Oberemm et al. 1999, Environmental Toxicology, 14 | Embryonic/Juvenile | Growth | Microcystin-RR | 32 | chronic |  | 0.5 |  | 3 | Salmonid | Yes | Yes | Yes | No |
 | Rainbow trout (Oncorhynchus mykiss) | Oberemm et al. 1999, Environmental Toxicology, 14 | Embryonic/Juvenile | Growth | Microcystin-YR | 32 | chronic | 0.5 | 5 |  | 3 | Salmonid | Yes | Yes | Yes | No |
 | Rainbow trout (Oncorhynchus mykiss) | Oberemm et al. 1999, Environmental Toxicology, 14 | Embryonic/Juvenile | Growth | Microcystin-LR | 32 | chronic | 5 | 50 |  | 3 | Salmonid | Yes | Yes | Yes | No |
-| Rainbow trout (Oncorhynchus mykiss) | Tencalla et al. 1994, Toxicon, 35 | Adult | Mortality | Microcystin-LR | 4 | acute | 73 |  |  |  | Salmonid | Yes | Yes | Yes | No |
+| Rainbow trout (Oncorhynchus mykiss) | Tencalla et al. 1994, Aquatic Toxicology, 30 | Adult | Mortality | Microcystin-LR | 4 | acute | 73 |  |  | 2 | Salmonid | Yes | Yes | Yes | No |
 | Common carp (Cyprinus carpio) | Palikova et al. 2003, Acta Veterinaria Brno 72(3) | Embryonic | Mortality | Microcystins | 8 | acute | 0.5 | 5 |  | 4 | Second Fish Family | Yes | No | No | No |
 | Common carp (Cyprinus carpio) | Palikova et al. 2003, Acta Veterinaria Brno 72(3) | Embryonic | Growth | Microcystins | 8 | acute | 5 | 50 |  | 4 | Second Fish Family | Yes | No | No | No |
 | Common carp (Cyprinus carpio) | Palikova et al. 2003, Acta Veterinaria Brno 72(3) | Embryonic | Growth | Microcystins | 8 | acute | 5 | 50 |  | 4 | Second Fish Family | Yes | No | No | No |
