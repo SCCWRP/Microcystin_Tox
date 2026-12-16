@@ -192,10 +192,15 @@ make_ssd_plot <- function(data, title) {
   plot_obj <- tryCatch({
     ssd_fits <- ssd_fit_dists(fit_dat, dists = "lnorm")
     ssd_pred <- predict(ssd_fits, ci = TRUE)
-    ssd_plot(fit_dat, ssd_pred,
+    p <- ssd_plot(fit_dat, ssd_pred,
       label = NULL, color = "group",
-      xlab = "Concentration (µg/L)", ribbon = TRUE, hc = NULL, point_size = 6
+      xlab = "Concentration (µg/L)", ci = TRUE, ribbon = TRUE, hc = NULL
     )
+    p$layers <- Filter(
+      function(l) !inherits(l$geom, c("GeomSsdpoint", "GeomSsdsegment")),
+      p$layers
+    )
+    p
   }, error = function(e) {
     fit_m     <- fitdistrplus::fitdist(fit_dat$Conc, "lnorm")
     pct       <- seq(0.001, 0.999, length.out = 500)
@@ -212,6 +217,11 @@ make_ssd_plot <- function(data, title) {
   })
 
   plot_obj +
+    geom_point(
+      data  = label_dat,
+      aes(x = Conc, y = Prob, color = group),
+      size = 6
+    ) +
     geom_point(
       data  = label_dat,
       aes(x = Conc, y = Prob),
