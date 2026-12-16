@@ -125,7 +125,12 @@ and FCV remain suppressed.
 4. ***Hexagenia* hatchling NOEC** — 110 and 4.9 (derived) → **10 measured**,
    LOEC 100, from the paper's own dose series.
 5. ***Macrobrachium* duration** — a week-3 result recorded as 7 d → 21 d.
-6. **Zhang 2019 reference strings** — two papers, not three.
+6. **Zhang 2019 reference strings** — two papers, not three. **Resolved 2026-12-16** against the Chemosphere PDF (Zhang et al. 2019, *Chemosphere* 222:584–592, DOI 10.1016/j.chemosphere.2019.01.146). That paper exposed *Macrobrachium rosenbergii* to 0, 0.5 and 5 µg/L MC-LR and sampled at 1, 2 and 3 weeks. Its section 3.1 reports: no significant effect on body weight, testicular weight or GSI at either dose in weeks 1–2; at week 3, body weight down at 5 µg/L only, and testicular weight and GSI down at both doses. Three consequences for the five *Macrobrachium* rows in `ToxSummary_removed_rows.csv`:
+    - The string `Zhang et al 2019b, Chemosphere 222` was spurious — there is only one Chemosphere paper. Unified to `Zhang et al 2019, Chemosphere 222`.
+    - That same row carried `exp_days = 7`, which made it report a LOEC of 0.5 µg/L for the same paper, endpoint and duration as a row with a NOEC of 5 µg/L — a LOEC below a NOEC, which is impossible. It is in fact the **week 3** GSI result. Corrected to 21 d and reclassified chronic; the contradiction disappears.
+    - The row attributed to `Zhang et al 2019, Fish and Shellfish Immunology 89` (Growth, 21 d, NOEC 0.5 / LOEC 5) is a **duplicate of the Chemosphere week-3 body-weight row, misattributed**. The F&SI paper used the same species, the same two doses and the same 3-week duration, which is how the two came to be confused, but it concerns immune function and hepatopancreas ultrastructure; the body-weight result is demonstrably Chemosphere's. **Deleted 2026-12-16 on LTH's instruction**; the removed-rows file goes from 76 to 75 rows. The Chemosphere row it duplicated is retained.
+    - All five rows now carry `doses = 2`.
+    - No analysis number moves: all five rows are `ca_relevant = No` and were already excluded from the SSD, the ACR and every table.
 7. **Two `note` values silently lost** by commit `e91957f` and restored.
 8. ***Moina* duration** — workbook recorded 48 h; the paper says 24 h.
 9. ***Lymnaea* citation** — the change log attributed these rows to
