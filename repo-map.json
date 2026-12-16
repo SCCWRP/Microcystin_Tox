@@ -113,11 +113,13 @@
       "format": "csv",
       "description": "Rows removed from the primary dataset, for California relevance or for non-apical endpoints. Retained so exclusions stay auditable. Not read by any analysis.",
       "consumed_by": [],
-      "rows": 75,
+      "rows": 74,
       "known_issues": [],
       "resolved_issues": [
         "2026-12-16: the three Zhang 2019 reference strings were reduced to one real paper (Chemosphere 222:584-592, DOI 10.1016/j.chemosphere.2019.01.146), verified against the PDF. The spurious 'Zhang et al 2019b' string was unified, and one row's exp_days was corrected from 7 to 21 (it is the week-3 GSI result, not week 1), which removed an impossible LOEC-below-NOEC pairing.",
-        "2026-12-16: the duplicate 21 d Growth row (NOEC 0.5 / LOEC 5) misattributed to Fish and Shellfish Immunology 89 was deleted; the Chemosphere row it duplicated is retained. File went from 76 to 75 rows."
+        "2026-12-16: the duplicate 21 d Growth row (NOEC 0.5 / LOEC 5) misattributed to Fish and Shellfish Immunology 89 was deleted; the Chemosphere row it duplicated is retained. File went from 76 to 75 rows.",
+        "2026-12-16: the two byte-identical Gelinas et al. 2012 rows were merged into one. The datum had been archived twice - once on 2026-12-11 as an exact duplicate, once on 2026-12-14 as a non-apical endpoint - and both removal reasons are preserved in the surviving row. File went from 75 to 74 rows.",
+        "2026-12-16: the Best et al. 2001 row carried a literal 'NA' where its paper-specific clause belonged. Restored, and the row's two inherited defects are now documented: the endpoint label 'Development' stands over a cardiac measurement, and 5 ug/L was recorded as a LOEC when the workbook has it as the corresponding NOEC (LOEC 50). The values are deliberately left unchanged, because this file records what ToxSummary.csv actually held."
       ]
     },
     {

@@ -169,6 +169,11 @@ and FCV remain suppressed.
 
 ---
 
+12. **Artemia salina LC50 restored, and two removed-rows defects fixed** — 2026-12-16.
+    - The *A. salina* row (Delaney & Wilkins 1995) had `other_dose_ug_l` empty while the screening workbook held an LC50 of 3800 µg/L. Verified against the paper ("24 hr LD50 values of 3.8 µg ml⁻¹ for MC-LR"; an immersion bioassay, so it functions as an LC50) and added. Same class of omission as the *C. dubia* and *D. magna* LC50s restored on 2026-12-14.
+    - **Effect:** the SSD is untouched — HC5 stays 0.0717 µg/L (CI 0.0639–3.14) and the chronic-only panel stays 0.332, because the SSD reads `noec_ug_l`, which already held 2000. On the acute side *Artemia* gains an SMAV of 3800, the SMAV table goes 12 → 13 species, usable acute rows 15 → 16, and the FAV ranking goes 7 → 8 genera, which shifts P = R/(N+1) for every genus. **The four lowest GMAVs do not change** (*Moina* 1.73, *Ceriodaphnia* 5.53, *Bosmina* 26.3, *Hexagenia* 232.2), so the FAV extrapolation would start from the same four values. Family coverage stays 3 of 8 taxonomic categories, so there is still no FAV, FACR or FCV.
+    - `ToxSummary_removed_rows.csv`: the two byte-identical Gelinas et al. 2012 rows were merged into one, with both removal reasons preserved (removed once on 2026-12-11 as a duplicate, again on 2026-12-14 as non-apical). 75 → 74 rows.
+    - `ToxSummary_removed_rows.csv`: the Best et al. 2001 row carried a literal `NA` where its paper-specific clause belonged. Restored, and its two inherited defects are now documented — the endpoint label `Development` stands over a cardiac measurement, and 5 µg/L was recorded as a LOEC when the workbook has 5 as the corresponding NOEC and 50 as the LOEC. The values are deliberately left as they were: this file records what `ToxSummary.csv` actually held, so correcting them would falsify that record.
 ## 5. The *Lymnaea* addition — judgement calls to check
 
 All six rows are **single-concentration limit tests at 33 µg/L**, so no row is

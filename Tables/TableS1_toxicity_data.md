@@ -23,7 +23,7 @@
 | Yellow fever mosquito (Aedes aegypti) | Kiviranta et al. 1992, Toxicon 30 | Larva | Mortality | [Dha7]MC-RR (purified, from Microcystis aeruginosa strain 205) | 2 | acute | 1490 |  | LC50 = 14900 | 7 | Insect | Yes | No | Yes | Yes |
 | Freshwater planarian (Dugesia japonica) | Jin et al. 2024, Integrative Zoology | Adult | Mortality | Microcystin-LR | 4 | acute | 2400 | 2600 | LC50 = 3557 | 19 | Other Phylum | No | No | Yes | No |
 | Freshwater planarian (Dugesia japonica) | Jin et al. 2024, Integrative Zoology | Adult | Growth | Microcystin-LR | 14 | acute |  | 1800 |  | 1 | Other Phylum | No | No | Yes | No |
-| Brine shrimp (Artemia salina) | Delaney and Wilkins, 1995, Toxicon, 33 | Larval | Mortality | Microcystin-LR | 1 | acute | 2000 | 10000 |  | 5 | Planktonic Crustacean | No | No | Yes | No |
+| Brine shrimp (Artemia salina) | Delaney and Wilkins, 1995, Toxicon, 33 | Larval | Mortality | Microcystin-LR | 1 | acute | 2000 | 10000 | LC50 = 3800 | 5 | Planktonic Crustacean | No | No | Yes | No |
 | Daphnia (Ceriodaphnia dubia) | Shahmohamadloo et al. 2020, Ecotoxicology and Environmental Safety 188 | Neonate | Mortality | Microcystins | 7 | acute | 1.5 | 2.5 | LC50 = 5.53 | 7 | Planktonic Crustacean | Yes | No | Yes | No |
 | Daphnia (Ceriodaphnia dubia) | Shahmohamadloo et al. 2020, Ecotoxicology and Environmental Safety 188 | Adult | Reproduction | Microcystins | 7 | acute | 0.5 | 1 | EC50 = 4.39 | 7 | Planktonic Crustacean | Yes | No | Yes | No |
 | Daphnia (Daphnia hyalina) | DeMott et al. 1991, Limnology and Oceanography, 36 | Adult | Mortality | Microcystin-LR | 2 | acute | 1160 |  | LC50 = 11600 | 5 | Planktonic Crustacean | No | No | Yes | Yes |

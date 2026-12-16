@@ -9,7 +9,7 @@
 | Second Fish Family | Common carp (C. carpio)* | 1 | mortality (1), growth (2) | mortality (1), growth (2) | — | mortality (1), growth (1) |
 |  | Nile tilapia (O. niloticus) | 1 | mortality (1) | — | — | — |
 | Chordata | African clawed frog (X. laevis)* | 3 | mortality (3), growth (5) | — | — | — |
-| Planktonic Crustacean | Brine shrimp (A. salina) | 1 | mortality (1) | — | — | — |
+| Planktonic Crustacean | Brine shrimp (A. salina) | 1 | mortality (1) | — | mortality (1) | — |
 |  | Daphnia (C. dubia) | 1 | mortality (1), reproduction (1) | — | mortality (1) | — |
 |  | Daphnia (D. hyalina) | 1 | mortality (1) | — | mortality (1) | — |
 |  | Daphnia (D. magna) | 3 | mortality (2) | mortality (1), growth (2), reproduction (2) | mortality (2) | mortality (1), growth (1), reproduction (1) |
