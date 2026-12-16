@@ -215,11 +215,32 @@ and FCV remain suppressed.
     33 µg/L), Ondracek 2015 (1, 1, 1), Stankovich 2022 (3 — "1, 5 and 10 µg/L"), and the
     Smith 2008 rows carrying 3 and 5. Jin 2024's 19 is confirmed by SI Table S1 (above).
 
-    **Two studies still unverified:** the two **Smith 2008** rows carrying `doses = 6`
-    (the paper's full nymph series reads "(no MC-LR), 0.001, 0.01, 0.1, 1.0, 2.5, 5.0,
-    and 10.0 µg/mL", which is **7** non-control — but it is not yet certain that the
-    72-h and 96-h LC50 rows come from that series rather than a reduced one), and all
-    three **Wan 2021** rows (9, 4, 4). Both PDFs are now in hand; neither is resolved.
+    **Smith 2008 and Wan 2021 closed 2026-12-16 — `doses` is now verified from source
+    for all 23 studies.**
+    - **Smith 2008** had two rows wrong, in opposite directions, because its three
+      experiments were crossed. The **72-h and 96-h LC50 rows go 6 → 5**: those LC50s
+      come from the *hatchling* exposure, whose series is "no MC-LR (control), 0.001,
+      0.01, 0.1, 1.0, or 10 µg/mL", and the paper's Statistical Analysis section confirms
+      it — "LC50 values for the hatchling nymphs … were determined using LOGIT
+      analysis". The **7-day mortality row goes 5 → 7**: that is the *large nymph*
+      exposure, with "a control (no MC-LR), 0.001, 0.01, 0.1, 1.0, 2.5, 5.0, and 10.0
+      µg/mL". Its unbounded NOEC of 10000 µg/L is right — no large nymph died at any
+      concentration. The 16-day egg row's `doses = 3` was already correct.
+    - **Wan 2021** needed no change: `doses` 9, 4, 4 all confirmed from its Table 1. The
+      acute MC-LR series runs 0, 1.56, 3.12, 6.25, 10.00, 12.50, 15.00, 25.00, 50.00 and
+      100.00 mg/L (nine non-control), and the chronic series 0, 10, 50, 250, 1250 µg/L
+      (four). The recorded EC50 of 13460 µg/L matches the paper's 13.46 mg/L.
+
+    Both are purified-toxin studies — Smith used Alexis Biochemicals, Wan used MC-LR of
+    ≥95% purity — so **all 23 studies are now classified against the Table 1
+    quantification rule**, and Abdel-Latif 2017 remains the only possible exception.
+    Wan, like Ondracek and Stankovic, is a mixture study whose MC-LR-alone arm is the one
+    used here.
+
+    **Two reference strings corrected:** *Stankovich* → **Stankovic** (the first author is
+    Stankovic N; the old string was a transliteration), and *Jin et al. 2024, Integrative
+    Zoology* gains its volume, **19**. Jin's year was checked and left at 2024: volume 19
+    carries 2024 issues, and Crossref's 2023 date is the online-first appearance.
 
     **A note on two study designs, since both could have gone wrong and did not.**
     **Ondracek 2015** is a *mixture* study — nine groups combining paraoxon, bromadiolone
